@@ -91,7 +91,7 @@
   <main class="container py-3 py-md-4">
     <div class="text-center max-w-700 mx-auto mb-3 mb-md-4">
       <span class="hero-eyebrow">💅 <%= lang==='km' ? 'តារាងសេវាកម្មក្រចកដៃផ្តាច់មុខ' : 'FINGERNAIL SERVICES ONLY' %>
-          </span>
+      </span>
       <h1 class="fw-bold mt-1 h2">
         <%= lang==='km' ? 'សេវាកម្មថែទាំនិងរចនាម៉ូដក្រចកដៃ' : 'Signature Fingernail Services' %>
       </h1>
@@ -121,28 +121,28 @@
     <div
       class="d-flex align-items-center gap-2 overflow-x-auto pb-2 mb-3 mb-md-4 justify-content-start justify-content-md-center px-1"
       style="scrollbar-width: none;">
-        <% const activeGroup=(typeof filters !=='undefined' && filters && filters.group) ? filters.group : 'all' ; %>
-          <button type="button" class="filter-chip-btn <%= activeGroup === 'all' ? 'active' : '' %>" data-filter="all">
-            <span>✨ <%= lang==='km' ? 'ទាំងអស់' : 'All Services' %></span>
+      <% const activeGroup=(typeof filters !=='undefined' && filters && filters.group) ? filters.group : 'all' ; %>
+        <button type="button" class="filter-chip-btn <%= activeGroup === 'all' ? 'active' : '' %>" data-filter="all">
+          <span>✨ <%= lang==='km' ? 'ទាំងអស់' : 'All Services' %></span>
+          <span class="badge bg-secondary-subtle text-dark ms-1">
+            <%= typeof allServicesCount !=='undefined' ? allServicesCount : services.length %>
+          </span>
+        </button>
+        <% (serviceGroups || []).forEach(g=> {
+          const groupCount = (typeof groupCounts !== 'undefined' && groupCounts) ? (groupCounts[String(g.id)] || 0) :
+          services.filter(s => String(s.groupId) === String(g.id)).length;
+          if (groupCount > 0) {
+          %>
+          <button type="button" class="filter-chip-btn <%= activeGroup === String(g.id) ? 'active' : '' %>"
+            data-filter="<%= g.id %>">
+            <span>
+              <%= lang==='km' ? g.nameKm : g.name %>
+            </span>
             <span class="badge bg-secondary-subtle text-dark ms-1">
-              <%= typeof allServicesCount !=='undefined' ? allServicesCount : services.length %>
+              <%= groupCount %>
             </span>
           </button>
-          <% (serviceGroups || []).forEach(g=> {
-            const groupCount = (typeof groupCounts !== 'undefined' && groupCounts) ? (groupCounts[String(g.id)] || 0) :
-            services.filter(s => String(s.groupId) === String(g.id)).length;
-            if (groupCount > 0) {
-            %>
-              <button type="button" class="filter-chip-btn <%= activeGroup === String(g.id) ? 'active' : '' %>"
-                data-filter="<%= g.id %>">
-                <span>
-                  <%= lang==='km' ? g.nameKm : g.name %>
-                </span>
-                <span class="badge bg-secondary-subtle text-dark ms-1">
-                  <%= groupCount %>
-                </span>
-              </button>
-              <% } }) %>
+          <% } }) %>
     </div>
 
     <!-- Grouped Services List (Server-side Paginated) -->
@@ -216,7 +216,7 @@
                 <% }) %>
             </div>
           </section>
-            <% } }) } %>
+          <% } }) } %>
     </div>
 
     <!-- Pagination Bar -->
@@ -269,7 +269,7 @@
 
   <!-- Customer Profile & Salon Info Modal -->
   <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
         <div class="modal-header border-bottom pb-3"
           style="background: var(--bg-sand); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
@@ -355,18 +355,20 @@
               <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang==='km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun'
                     %>)
             </div>
-            <% const footerPhones = (settings.salonPhones && settings.salonPhones.length) ? settings.salonPhones : (settings.salonPhone ? [settings.salonPhone] : []); %>
-            <% if (footerPhones.length) { %>
-              <div class="mt-1">📞 <strong>
-                  <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
-                </strong>
-                <% footerPhones.forEach(function(phone, idx) { %>
-                  <a href="tel:<%= phone.replace(/\s+/g, '') %>" class="text-decoration-none text-dark">
-                    <%= phone %>
-                  </a><% if (idx < footerPhones.length - 1) { %> / <% } %>
-                <% }); %>
-              </div>
-              <% } %>
+            <% const footerPhones=(settings.salonPhones && settings.salonPhones.length) ? settings.salonPhones :
+              (settings.salonPhone ? [settings.salonPhone] : []); %>
+              <% if (footerPhones.length) { %>
+                <div class="mt-1">📞 <strong>
+                    <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
+                  </strong>
+                  <% footerPhones.forEach(function(phone, idx) { %>
+                    <a href="tel:<%= phone.replace(/\s+/g, '') %>" class="text-decoration-none text-dark">
+                      <%= phone %>
+                    </a>
+                    <% if (idx < footerPhones.length - 1) { %> / <% } %>
+                        <% }); %>
+                </div>
+                <% } %>
           </div>
         </div>
       </div>
@@ -408,68 +410,69 @@
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script type="application/json" id="servicesInitialState"><%- JSON.stringify({
+    group: (typeof filters !== 'undefined' && filters && filters.group) ? filters.group : 'all',
+    q: (typeof filters !== 'undefined' && filters && filters.q) ? filters.q : '',
+    page: (typeof pagination !== 'undefined' && pagination) ? pagination.page : 1
+  }).replace(/</g, '\\u003c') %></script>
   <script>
-        (function () {
-          const lang = '<%= lang %>';
-          const isKm = lang === 'km';
-          const container = document.getElementById('serviceGroupsContainer');
-          const paginationWrap = document.getElementById('servicesPagination');
-          const searchForm = document.getElementById('servicesSearchForm');
-          const searchInput = document.getElementById('servicesSearchInput');
+    (function () {
+      const lang = '<%= lang %>';
+      const isKm = lang === 'km';
+      const container = document.getElementById('serviceGroupsContainer');
+      const paginationWrap = document.getElementById('servicesPagination');
+      const searchForm = document.getElementById('servicesSearchForm');
+      const searchInput = document.getElementById('servicesSearchInput');
 
-          let state = {
-            group: <%- JSON.stringify((typeof filters !== 'undefined' && filters && filters.group) ? filters.group : 'all').replace(/</g, '\\u003c') %>,
-            q: <%- JSON.stringify((typeof filters !== 'undefined' && filters && filters.q) ? filters.q : '').replace(/</g, '\\u003c') %>,
-            page: <%= (typeof pagination !== 'undefined' && pagination) ? pagination.page : 1 %>
-          };
-      let activeController = null;
-      let searchTimer = null;
+          let state = JSON.parse(document.getElementById('servicesInitialState').textContent || '{}');
+    let activeController = null;
+    let searchTimer = null;
 
-          function esc(str) {
-            return String(str || '')
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;')
-              .replace(/"/g, '&quot;')
-              .replace(/'/g, '&#39;');
-          }
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-          function buildPageUrl(group, q, page) {
-            const params = new URLSearchParams();
-            if (group && group !== 'all') params.set('group', group);
-            if (q) params.set('q', q);
-            if (page > 1) params.set('page', String(page));
-            params.set('lang', lang);
-            return '/services?' + params.toString();
-          }
+    function buildPageUrl(group, q, page) {
+      const params = new URLSearchParams();
+      if (group && group !== 'all') params.set('group', group);
+      if (q) params.set('q', q);
+      if (page > 1) params.set('page', String(page));
+      params.set('lang', lang);
+      return '/services?' + params.toString();
+    }
 
-          function renderServices(data) {
-            if (!container) return;
-            const groups = data.serviceGroups || [];
-            const items = data.services || [];
-            const p = data.pagination || { page: 1, totalPages: 1, total: items.length, hasPrev: false, hasNext: false };
+    function renderServices(data) {
+      if (!container) return;
+      const groups = data.serviceGroups || [];
+      const items = data.services || [];
+      const p = data.pagination || { page: 1, totalPages: 1, total: items.length, hasPrev: false, hasNext: false };
 
-            if (items.length === 0) {
-              container.innerHTML = `
+      if (items.length === 0) {
+        container.innerHTML = `
             <div class="glass-card text-center py-5">
               <div class="fs-2 mb-2">🔍</div>
               <h4 class="fw-bold">${isKm ? 'រកមិនឃើញសេវាកម្មទេ' : 'No Matching Services Found'}</h4>
               <p class="text-secondary small mb-0">${isKm ? 'សូមសាកល្បងស្វែងរកពាក្យផ្សេង ឬជ្រើសក្រុមផ្សេង។' : 'Try clearing your search or choosing another category.'}</p>
             </div>`;
-            } else {
-              const groupsToDisplay = groups.length > 0
-                ? groups.filter(g => items.some(s => String(s.groupId) === String(g.id)))
-                : [{ id: 'grp-all', name: 'All Services', nameKm: 'សេវាកម្មទាំងអស់' }];
+      } else {
+        const groupsToDisplay = groups.length > 0
+          ? groups.filter(g => items.some(s => String(s.groupId) === String(g.id)))
+          : [{ id: 'grp-all', name: 'All Services', nameKm: 'សេវាកម្មទាំងអស់' }];
 
-              container.innerHTML = groupsToDisplay.map(g => {
-                const gItems = items.filter(s => String(s.groupId) === String(g.id));
-                if (gItems.length === 0) return '';
-                const desc = isKm ? (g.descriptionKm || g.description) : (g.description || g.descriptionKm);
-                const cardsHtml = gItems.map(s => {
-                  const title = isKm ? (s.nameKm || s.name) : s.name;
-                  const sDesc = isKm ? (s.descriptionKm || s.description) : (s.description || s.descriptionKm);
-                  const img = s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80';
-                  return `
+        container.innerHTML = groupsToDisplay.map(g => {
+          const gItems = items.filter(s => String(s.groupId) === String(g.id));
+          if (gItems.length === 0) return '';
+          const desc = isKm ? (g.descriptionKm || g.description) : (g.description || g.descriptionKm);
+          const cardsHtml = gItems.map(s => {
+            const title = isKm ? (s.nameKm || s.name) : s.name;
+            const sDesc = isKm ? (s.descriptionKm || s.description) : (s.description || s.descriptionKm);
+            const img = s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80';
+            return `
                 <div class="col-12 col-md-6 col-lg-4 service-card-col">
                   <div class="service-card h-100 d-flex flex-column">
                     <div class="service-img-wrap">
@@ -486,9 +489,9 @@
                     </div>
                   </div>
                 </div>`;
-                }).join('');
+          }).join('');
 
-                return `
+          return `
               <section class="service-group-section mb-4 mb-md-5" data-group="${esc(g.id)}" id="group-${esc(g.id)}">
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
                   <div>
@@ -504,16 +507,16 @@
                 </div>
                 <div class="row g-3 g-md-4">${cardsHtml}</div>
               </section>`;
-              }).join('');
-            }
+        }).join('');
+      }
 
-            if (paginationWrap) {
-              if (p.totalPages > 1) {
-                let pagesHtml = '';
-                for (let i = 1; i <= p.totalPages; i++) {
-                  pagesHtml += `<a class="salon-page-btn ${i === p.page ? 'active' : ''}" href="${esc(buildPageUrl(state.group, state.q, i))}" data-page="${i}">${i}</a>`;
-                }
-                paginationWrap.innerHTML = `
+      if (paginationWrap) {
+        if (p.totalPages > 1) {
+          let pagesHtml = '';
+          for (let i = 1; i <= p.totalPages; i++) {
+            pagesHtml += `<a class="salon-page-btn ${i === p.page ? 'active' : ''}" href="${esc(buildPageUrl(state.group, state.q, i))}" data-page="${i}">${i}</a>`;
+          }
+          paginationWrap.innerHTML = `
               <nav class="salon-pagination-bar" aria-label="Services Pagination">
                 <div class="salon-pagination-info">${isKm ? `ទំព័រ ${p.page} នៃ ${p.totalPages} (សរុប ${p.total})` : `Page ${p.page} of ${p.totalPages} (${p.total} services)`}</div>
                 <div class="salon-pagination-controls">
@@ -522,91 +525,91 @@
                   <a class="salon-page-btn ${!p.hasNext ? 'disabled' : ''}" href="${esc(buildPageUrl(state.group, state.q, Math.min(p.totalPages, p.page + 1)))}" data-page="${Math.min(p.totalPages, p.page + 1)}">${isKm ? 'បន្ទាប់' : 'Next'} ›</a>
                 </div>
               </nav>`;
-              } else {
-                paginationWrap.innerHTML = '';
-              }
-            }
-          }
-
-          async function loadPage(nextState, pushHistory = true) {
-            state = { ...state, ...nextState };
-            if (activeController) activeController.abort();
-            activeController = new AbortController();
-
-            document.querySelectorAll('.filter-chip-btn').forEach(b => {
-              b.classList.toggle('active', b.getAttribute('data-filter') === state.group);
-            });
-            if (searchInput && searchInput.value !== state.q) {
-              searchInput.value = state.q;
-            }
-            if (container) container.style.opacity = '0.6';
-
-            try {
-              const apiUrl = `/api/services?group=${encodeURIComponent(state.group)}&q=${encodeURIComponent(state.q)}&page=${state.page}&lang=${lang}`;
-              const res = await fetch(apiUrl, { signal: activeController.signal });
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              const data = await res.json();
-              if (data.success) {
-                state.page = data.pagination.page;
-                renderServices(data);
-                if (pushHistory) {
-                  history.pushState({ ...state }, '', buildPageUrl(state.group, state.q, state.page));
-                }
-              }
-            } catch (err) {
-              if (err.name !== 'AbortError') console.error('Services pagination error:', err);
-            } finally {
-              if (container) container.style.opacity = '1';
-            }
-          }
-
-          document.querySelectorAll('.filter-chip-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const filter = btn.getAttribute('data-filter') || 'all';
-              loadPage({ group: filter, page: 1 }, true);
-            });
-          });
-
-      if (paginationWrap) {
-        paginationWrap.addEventListener('click', e => {
-          const link = e.target.closest('a[data-page]');
-          if (!link || link.classList.contains('disabled')) return;
-          e.preventDefault();
-          const page = parseInt(link.getAttribute('data-page'), 10) || 1;
-          loadPage({ page }, true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      }
-
-      if (searchForm) {
-        searchForm.addEventListener('submit', e => {
-          e.preventDefault();
-          loadPage({ q: (searchInput?.value || '').trim(), page: 1 }, true);
-        });
-      }
-
-      if (searchInput) {
-        searchInput.addEventListener('input', () => {
-          clearTimeout(searchTimer);
-          searchTimer = setTimeout(() => {
-            loadPage({ q: searchInput.value.trim(), page: 1 }, true);
-          }, 260);
-        });
-      }
-
-      window.addEventListener('popstate', e => {
-        if (e.state && typeof e.state.page === 'number') {
-          loadPage(e.state, false);
         } else {
-          const sp = new URLSearchParams(window.location.search);
-          loadPage({
-            group: sp.get('group') || 'all',
-            q: sp.get('q') || '',
-            page: parseInt(sp.get('page'), 10) || 1
-          }, false);
+          paginationWrap.innerHTML = '';
         }
+      }
+    }
+
+    async function loadPage(nextState, pushHistory = true) {
+      state = { ...state, ...nextState };
+      if (activeController) activeController.abort();
+      activeController = new AbortController();
+
+      document.querySelectorAll('.filter-chip-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-filter') === state.group);
       });
-    })();
+      if (searchInput && searchInput.value !== state.q) {
+        searchInput.value = state.q;
+      }
+      if (container) container.style.opacity = '0.6';
+
+      try {
+        const apiUrl = `/api/services?group=${encodeURIComponent(state.group)}&q=${encodeURIComponent(state.q)}&page=${state.page}&lang=${lang}`;
+        const res = await fetch(apiUrl, { signal: activeController.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.success) {
+          state.page = data.pagination.page;
+          renderServices(data);
+          if (pushHistory) {
+            history.pushState({ ...state }, '', buildPageUrl(state.group, state.q, state.page));
+          }
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') console.error('Services pagination error:', err);
+      } finally {
+        if (container) container.style.opacity = '1';
+      }
+    }
+
+    document.querySelectorAll('.filter-chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter') || 'all';
+        loadPage({ group: filter, page: 1 }, true);
+      });
+    });
+
+    if (paginationWrap) {
+      paginationWrap.addEventListener('click', e => {
+        const link = e.target.closest('a[data-page]');
+        if (!link || link.classList.contains('disabled')) return;
+        e.preventDefault();
+        const page = parseInt(link.getAttribute('data-page'), 10) || 1;
+        loadPage({ page }, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    if (searchForm) {
+      searchForm.addEventListener('submit', e => {
+        e.preventDefault();
+        loadPage({ q: (searchInput?.value || '').trim(), page: 1 }, true);
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+          loadPage({ q: searchInput.value.trim(), page: 1 }, true);
+        }, 260);
+      });
+    }
+
+    window.addEventListener('popstate', e => {
+      if (e.state && typeof e.state.page === 'number') {
+        loadPage(e.state, false);
+      } else {
+        const sp = new URLSearchParams(window.location.search);
+        loadPage({
+          group: sp.get('group') || 'all',
+          q: sp.get('q') || '',
+          page: parseInt(sp.get('page'), 10) || 1
+        }, false);
+      }
+    });
+    }) ();
 
     // Mobile Drawer Toggle
     (function () {

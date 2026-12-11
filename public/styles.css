@@ -76,6 +76,7 @@ html {
   scroll-padding-top: 76px;
   max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -83,6 +84,7 @@ body {
   margin: 0;
   max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--bg-sand);
   color: var(--text-main);
   font-family: var(--font-main);
@@ -297,6 +299,10 @@ textarea:focus,
   box-shadow: var(--shadow-lg);
   padding: 1.1rem 1.25rem 1.4rem;
   z-index: 1050;
+  max-height: calc(100dvh - 68px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   animation: drawerSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -970,6 +976,14 @@ textarea:focus,
   padding: 4px;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+}
+
+@media (max-width: 767.98px) {
+  .service-radio-grid {
+    max-height: none;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+  }
 }
 
 @media (min-width: 640px) {
@@ -1988,5 +2002,41 @@ footer {
   }
   .salon-pagination-controls {
     justify-content: center;
+  }
+}
+
+/* ==========================================
+   Mobile Modal & Nested Scroll Fixes
+   ========================================== */
+.modal-dialog-scrollable {
+  height: calc(100% - var(--bs-modal-margin, 0.5rem) * 2);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+.modal-dialog-scrollable .modal-content > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.modal-dialog-scrollable .modal-content > form > .modal-header,
+.modal-dialog-scrollable .modal-content > form > .modal-footer {
+  flex-shrink: 0;
+}
+
+.modal-dialog-scrollable .modal-content > form > .modal-body,
+.modal-dialog-scrollable .modal-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 991.98px) {
+  #calBookingsList {
+    max-height: none !important;
+    overflow-y: visible !important;
   }
 }
