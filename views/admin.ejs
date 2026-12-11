@@ -7,8 +7,12 @@
   <title>Mini Room Nail & Eyelash | Admin Dashboard</title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>">
   <style>
     .nav-tabs .nav-link {
       font-weight: 700;
@@ -169,7 +173,7 @@
       <div class="salon-mobile-nav-links">
         <div class="small fw-bold text-muted px-2 py-1 text-uppercase" style="letter-spacing: 0.05em;">Admin Modules</div>
         <button type="button" class="nav-link border-0 bg-transparent text-start w-100 admin-drawer-tab-btn <%= activeTab === 'bookings' ? 'active' : '' %>" data-tab-target="bookings-tab">
-          📅 Appointments (<%= bookings.length %>)
+          📅 Appointments (<span id="adminDrawerBookingsCount"><%= (typeof pagination !== 'undefined' && pagination) ? pagination.total : bookings.length %></span>)
         </button>
         <button type="button" class="nav-link border-0 bg-transparent text-start w-100 admin-drawer-tab-btn <%= activeTab === 'calendar' ? 'active' : '' %>" data-tab-target="calendar-tab">
           🗓️ Booking Calendar
@@ -197,25 +201,25 @@
     <div class="admin-stats-grid">
       <div class="admin-stat-card">
         <div class="admin-stat-lbl">TODAY'S BOOKINGS</div>
-        <div class="admin-stat-val text-primary">
+        <div class="admin-stat-val text-primary" id="statTodayCount">
           <%= stats.todayCount %>
         </div>
       </div>
       <div class="admin-stat-card">
         <div class="admin-stat-lbl">PENDING CONFIRMATION</div>
-        <div class="admin-stat-val text-warning">
+        <div class="admin-stat-val text-warning" id="statPendingCount">
           <%= stats.pendingCount %>
         </div>
       </div>
       <div class="admin-stat-card">
         <div class="admin-stat-lbl">CONFIRMED APPOINTMENTS</div>
-        <div class="admin-stat-val text-success">
+        <div class="admin-stat-val text-success" id="statConfirmedCount">
           <%= stats.confirmedCount %>
         </div>
       </div>
       <div class="admin-stat-card">
         <div class="admin-stat-lbl">TOTAL ALL TIME</div>
-        <div class="admin-stat-val text-dark">
+        <div class="admin-stat-val text-dark" id="statTotalCount">
           <%= stats.totalCount %>
         </div>
       </div>
@@ -234,7 +238,7 @@
           <li class="nav-item">
             <button class="nav-link <%= activeTab === 'bookings' ? 'active' : '' %>" id="bookings-tab"
               data-bs-toggle="tab" data-bs-target="#bookings-pane" type="button">
-              📅 Appointments (<%= bookings.length %>)
+              📅 Appointments (<span id="adminBookingsTabCount"><%= (typeof pagination !== 'undefined' && pagination) ? pagination.total : bookings.length %></span>)
             </button>
           </li>
           <li class="nav-item">
@@ -272,7 +276,7 @@
               <div class="admin-filter-header mb-3 pb-2 border-bottom">
                 <!-- Date range label row -->
                 <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-                  <span class="badge bg-primary text-white py-2 px-3 admin-date-range-badge">
+                  <span class="badge bg-primary text-white py-2 px-3 admin-date-range-badge" id="adminDateRangeBadge">
                     📅 <%= dateRangeLabel %>
                   </span>
                   <span class="badge bg-light text-secondary border py-2 px-2">
@@ -280,37 +284,37 @@
                   </span>
                 </div>
                 <!-- Quick view buttons — horizontally scrollable on mobile -->
-                <div class="admin-quick-views" role="group">
-                  <a href="/admin?tab=bookings&view=7days"
+                <div class="admin-quick-views" role="group" id="adminQuickViews">
+                  <a href="/admin?tab=bookings&view=7days" data-admin-view="7days"
                     class="btn btn-sm <%= viewMode === '7days' ? 'btn-dark' : 'btn-outline-secondary' %>">
                     🗓️ Rolling 7 Days
                   </a>
-                  <a href="/admin?tab=bookings&view=today"
+                  <a href="/admin?tab=bookings&view=today" data-admin-view="today"
                     class="btn btn-sm <%= viewMode === 'today' ? 'btn-dark' : 'btn-outline-secondary' %>">
                     ⚡ Today
                   </a>
-                  <a href="/admin?tab=bookings&view=upcoming"
+                  <a href="/admin?tab=bookings&view=upcoming" data-admin-view="upcoming"
                     class="btn btn-sm <%= viewMode === 'upcoming' ? 'btn-dark' : 'btn-outline-secondary' %>">
                     🔜 Upcoming
                   </a>
-                  <a href="/admin?tab=bookings&view=all"
+                  <a href="/admin?tab=bookings&view=all" data-admin-view="all"
                     class="btn btn-sm <%= viewMode === 'all' ? 'btn-dark' : 'btn-outline-secondary' %>">
                     📚 All History
                   </a>
                 </div>
               </div>
 
-              <form method="get" action="/admin" class="row g-2 align-items-center">
+              <form method="get" action="/admin" id="adminBookingsFilterForm" class="row g-2 align-items-center">
                 <input type="hidden" name="tab" value="bookings">
-                <input type="hidden" name="view" value="custom">
+                <input type="hidden" name="view" id="adminFilterViewInput" value="<%= viewMode === 'custom' ? 'custom' : viewMode %>">
                 <div class="col-12 col-sm-6 col-md-3 col-lg-3">
                   <label class="form-label small fw-bold text-muted mb-1">Filter by Specific Date</label>
-                  <input type="date" name="filterDate" class="form-control form-control-sm"
+                  <input type="date" name="filterDate" id="adminFilterDateInput" class="form-control form-control-sm"
                     value="<%= filters.filterDate || '' %>">
                 </div>
                 <div class="col-12 col-sm-6 col-md-3 col-lg-2">
                   <label class="form-label small fw-bold text-muted mb-1">Status</label>
-                  <select name="filterStatus" class="form-select form-select-sm">
+                  <select name="filterStatus" id="adminFilterStatusSelect" class="form-select form-select-sm">
                     <option value="">All Statuses</option>
                     <% ['pending', 'confirmed' , 'rejected' , 'cancelled' , 'completed' ].forEach(s=> { %>
                       <option value="<%= s %>" <%=filters.filterStatus===s ? 'selected' : '' %>><%= s.toUpperCase() %>
@@ -320,7 +324,7 @@
                 </div>
                 <div class="col-12 col-md-3 col-lg-4">
                   <label class="form-label small fw-bold text-muted mb-1">Search Customer / Phone / Reference</label>
-                  <input type="text" name="search" class="form-control form-control-sm"
+                  <input type="text" name="search" id="adminSearchInput" class="form-control form-control-sm"
                     placeholder="Search by name, phone or NL-XXXXXX" value="<%= filters.search || '' %>">
                 </div>
                 <div class="col-12 col-md-3 col-lg-3 d-flex gap-2 align-self-end mt-2 mt-md-0">
@@ -350,7 +354,7 @@
                       <th class="text-end pe-3">Actions</th>
                     </tr>
                   </thead>
-                  <tbody class="small">
+                  <tbody class="small" id="adminBookingsTableBody">
                     <% if (!bookings.length) { %>
                       <tr>
                         <td colspan="6" class="text-center py-5 text-secondary">
@@ -430,7 +434,7 @@
             <!-- =============================================
                  APPOINTMENTS — MOBILE CARDS (<1024px)
                  ============================================= -->
-            <div class="admin-mobile-cards">
+            <div class="admin-mobile-cards" id="adminBookingsMobileCards">
               <% if (!bookings.length) { %>
                 <div class="admin-card-empty">
                   <div class="admin-card-empty-icon">📅</div>
@@ -529,6 +533,35 @@
                   </div>
                 </div>
               <% }) %>
+            </div>
+
+            <!-- =============================================
+                 APPOINTMENTS — SERVER-SIDE PAGINATION BAR
+                 ============================================= -->
+            <div id="adminBookingsPagination">
+              <% if (typeof pagination !== 'undefined' && pagination && pagination.total > 0) { %>
+                <nav class="salon-pagination-bar" aria-label="Appointments Pagination">
+                  <div class="salon-pagination-info">
+                    Page <%= pagination.page %> of <%= pagination.totalPages %> (<%= pagination.total %> appointments)
+                  </div>
+                  <% if (pagination.totalPages > 1) { %>
+                  <div class="salon-pagination-controls">
+                    <a class="salon-page-btn <%= !pagination.hasPrev ? 'disabled' : '' %>"
+                       href="/admin?tab=bookings&view=<%= encodeURIComponent(viewMode) %>&filterDate=<%= encodeURIComponent(filters.filterDate || '') %>&filterStatus=<%= encodeURIComponent(filters.filterStatus || '') %>&search=<%= encodeURIComponent(filters.search || '') %>&page=<%= Math.max(1, pagination.page - 1) %>"
+                       data-admin-page="<%= Math.max(1, pagination.page - 1) %>">‹ Prev</a>
+                    <% const startP = Math.max(1, pagination.page - 2); const endP = Math.min(pagination.totalPages, pagination.page + 2); %>
+                    <% for (let p = startP; p <= endP; p++) { %>
+                      <a class="salon-page-btn <%= p === pagination.page ? 'active' : '' %>"
+                         href="/admin?tab=bookings&view=<%= encodeURIComponent(viewMode) %>&filterDate=<%= encodeURIComponent(filters.filterDate || '') %>&filterStatus=<%= encodeURIComponent(filters.filterStatus || '') %>&search=<%= encodeURIComponent(filters.search || '') %>&page=<%= p %>"
+                         data-admin-page="<%= p %>"><%= p %></a>
+                    <% } %>
+                    <a class="salon-page-btn <%= !pagination.hasNext ? 'disabled' : '' %>"
+                       href="/admin?tab=bookings&view=<%= encodeURIComponent(viewMode) %>&filterDate=<%= encodeURIComponent(filters.filterDate || '') %>&filterStatus=<%= encodeURIComponent(filters.filterStatus || '') %>&search=<%= encodeURIComponent(filters.search || '') %>&page=<%= Math.min(pagination.totalPages, pagination.page + 1) %>"
+                       data-admin-page="<%= Math.min(pagination.totalPages, pagination.page + 1) %>">Next ›</a>
+                  </div>
+                  <% } %>
+                </nav>
+              <% } %>
             </div>
           </div>
 
@@ -753,7 +786,7 @@
                       <tr data-service-group="<%= s.groupId || 'uncategorized' %>">
                         <td class="ps-3">
                           <div class="d-flex align-items-center gap-2">
-                            <img src="<%= s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=150&q=80' %>" alt="<%= s.name %>" class="rounded-3 border" style="width:44px;height:44px;object-fit:cover;">
+                            <img src="<%= s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=150&q=80' %>" alt="<%= s.name %>" class="rounded-3 border" loading="lazy" decoding="async" style="width:44px;height:44px;object-fit:cover;">
                             <div>
                               <strong><%= s.name %></strong>
                               <div class="text-muted small" style="max-width:250px;"><%= s.description %></div>
@@ -776,20 +809,11 @@
                         </td>
                         <td class="text-end pe-3">
                           <div class="admin-action-btn-group">
-                            <div class="dropdown d-inline">
-                              <button class="btn btn-sm btn-outline-primary py-1 px-2 dropdown-toggle" type="button" data-bs-toggle="dropdown">Move</button>
-                              <ul class="dropdown-menu dropdown-menu-end shadow-sm small">
-                                <li class="dropdown-header text-muted">Move to Group:</li>
-                                <% (typeof serviceGroups !== 'undefined' && serviceGroups ? serviceGroups : []).forEach(g => { %>
-                                  <li>
-                                    <form method="post" action="/admin/services/<%= s._id %>/move-group">
-                                      <input type="hidden" name="groupId" value="<%= g.id %>">
-                                      <button type="submit" class="dropdown-item small <%= String(s.groupId) === String(g.id) ? 'active' : '' %>">📁 <%= g.name %> (<%= g.nameKm %>)</button>
-                                    </form>
-                                  </li>
-                                <% }) %>
-                              </ul>
-                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2"
+                              data-bs-toggle="modal" data-bs-target="#moveGroupModal"
+                              data-id="<%= s._id %>" data-name="<%= s.name %>" data-groupid="<%= s.groupId || '' %>">
+                              📁 Move
+                            </button>
                             <form method="post" action="/admin/services/<%= s._id %>/toggle" class="d-inline">
                               <button type="submit" class="btn btn-sm btn-outline-secondary py-1 px-2"><%= s.isActive ? 'Deactivate' : 'Activate' %></button>
                             </form>
@@ -824,7 +848,7 @@
                   <!-- Card Header -->
                   <div class="admin-card-header">
                     <div class="d-flex align-items-center gap-2">
-                      <img src="<%= s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=150&q=80' %>" alt="<%= s.name %>" class="admin-card-service-img">
+                      <img src="<%= s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=150&q=80' %>" alt="<%= s.name %>" class="admin-card-service-img" loading="lazy" decoding="async">
                       <div>
                         <div class="admin-card-name"><%= s.name %></div>
                         <div class="text-muted small"><%= s.nameKm %></div>
@@ -865,20 +889,11 @@
                   </div>
                   <!-- Card Actions -->
                   <div class="admin-card-actions">
-                    <div class="dropdown">
-                      <button class="admin-card-btn admin-card-btn--primary-outline dropdown-toggle" type="button" data-bs-toggle="dropdown">📁 Move Group</button>
-                      <ul class="dropdown-menu shadow-sm small">
-                        <li class="dropdown-header text-muted">Move to Group:</li>
-                        <% (typeof serviceGroups !== 'undefined' && serviceGroups ? serviceGroups : []).forEach(g => { %>
-                          <li>
-                            <form method="post" action="/admin/services/<%= s._id %>/move-group">
-                              <input type="hidden" name="groupId" value="<%= g.id %>">
-                              <button type="submit" class="dropdown-item small <%= String(s.groupId) === String(g.id) ? 'active' : '' %>">📁 <%= g.name %></button>
-                            </form>
-                          </li>
-                        <% }) %>
-                      </ul>
-                    </div>
+                    <button type="button" class="admin-card-btn admin-card-btn--primary-outline"
+                      data-bs-toggle="modal" data-bs-target="#moveGroupModal"
+                      data-id="<%= s._id %>" data-name="<%= s.name %>" data-groupid="<%= s.groupId || '' %>">
+                      📁 Move Group
+                    </button>
                     <form method="post" action="/admin/services/<%= s._id %>/toggle">
                       <button type="submit" class="admin-card-btn admin-card-btn--secondary-outline">
                         <%= s.isActive ? '🔴 Deactivate' : '🟢 Activate' %>
@@ -1049,9 +1064,14 @@
                           required>
                       </div>
                       <div class="col-md-6">
-                        <label class="form-label fw-bold small">Salon Contact Phone</label>
+                        <label class="form-label fw-bold small">Salon Contact Phone 1</label>
                         <input type="text" name="salonPhone" class="form-control" value="<%= settings.salonPhone %>"
                           required>
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label fw-bold small">Salon Contact Phone 2</label>
+                        <input type="text" name="salonPhone2" class="form-control" value="<%= settings.salonPhone2 || '' %>"
+                          placeholder="+855 96 867 1755">
                       </div>
 
                       <div class="col-md-6">
@@ -1226,7 +1246,7 @@
                 <div class="upload-drop-zone" id="addDropZone">
                   <div class="upload-drop-icon">🖼️</div>
                   <div class="upload-drop-text">Drag & drop or <strong>click to browse</strong></div>
-                  <div class="upload-drop-hint">JPG, PNG, WebP &bull; Max 5 MB</div>
+                  <div class="upload-drop-hint">JPG, PNG, WebP &bull; Max 4 MB</div>
                   <input type="file" id="addImageFileInput" accept=".jpg,.jpeg,.png,.webp" class="upload-file-input">
                 </div>
                 <div id="addUploadProgress" class="upload-progress-bar-wrap" style="display:none;">
@@ -1332,7 +1352,7 @@
                 <div class="upload-drop-zone" id="editDropZone">
                   <div class="upload-drop-icon">🖼️</div>
                   <div class="upload-drop-text">Drag & drop or <strong>click to browse</strong></div>
-                  <div class="upload-drop-hint">JPG, PNG, WebP &bull; Max 5 MB</div>
+                  <div class="upload-drop-hint">JPG, PNG, WebP &bull; Max 4 MB</div>
                   <input type="file" id="editImageFileInput" accept=".jpg,.jpeg,.png,.webp" class="upload-file-input">
                 </div>
                 <div id="editUploadProgress" class="upload-progress-bar-wrap" style="display:none;">
@@ -1477,6 +1497,33 @@
     </div>
   </div>
 
+  <!-- MODAL: MOVE SERVICE TO GROUP (Shared lightweight modal) -->
+  <div class="modal fade" id="moveGroupModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="moveGroupForm" method="post" action="">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">📁 Move Service to Group</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="small text-muted mb-2">Service: <strong id="moveGroupServiceName" class="text-dark"></strong></div>
+            <label class="form-label small fw-bold" for="moveGroupSelect">Select Destination Group</label>
+            <select id="moveGroupSelect" name="groupId" class="form-select" required>
+              <% (typeof serviceGroups !== 'undefined' && serviceGroups ? serviceGroups : []).forEach(g => { %>
+                <option value="<%= g.id %>">📁 <%= g.name %> (<%= g.nameKm %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn-nail btn-sm">Move Service</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: DELETE BOOKING CONFIRMATION -->
   <div class="modal fade" id="deleteBookingModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -1508,12 +1555,12 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script>
     // ======================================================
     // DUAL IMAGE INPUT — Shared helper logic
     // ======================================================
-    const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+    const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (fits Vercel 4.5 MB limit)
     const ALLOWED_EXTS = /\.(jpg|jpeg|png|webp)$/i;
     const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
@@ -1605,7 +1652,7 @@
           return showError('Invalid file type. Only JPG, JPEG, PNG, and WebP are allowed.');
         }
         if (file.size > MAX_UPLOAD_BYTES) {
-          return showError('File too large. Maximum size is 5 MB.');
+          return showError('File too large. Maximum size is 4 MB.');
         }
 
         // Show progress
@@ -1795,6 +1842,20 @@
         document.getElementById('rescheduleRef').innerText = button.getAttribute('data-ref');
         document.getElementById('rescheduleDate').value = button.getAttribute('data-date');
         document.getElementById('rescheduleTime').value = button.getAttribute('data-time');
+      });
+    }
+
+    // Move Group Modal Population
+    const moveGroupModal = document.getElementById('moveGroupModal');
+    if (moveGroupModal) {
+      moveGroupModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        document.getElementById('moveGroupForm').action = `/admin/services/${id}/move-group`;
+        document.getElementById('moveGroupServiceName').innerText = button.getAttribute('data-name') || '';
+        const grpSelect = document.getElementById('moveGroupSelect');
+        const gid = button.getAttribute('data-groupid') || '';
+        if (grpSelect && gid) grpSelect.value = gid;
       });
     }
 
@@ -2301,7 +2362,7 @@
       }
 
       // Check if calendar tab is active on load
-      const isCalendarActiveOnLoad = "<%= activeTab === 'calendar' ? 'true' : 'false' %>";
+      const isCalendarActiveOnLoad = "<%= activeTab === 'calendar' ? 'true' : 'false' %>" === 'true';
       initEventListeners();
       if (isCalendarActiveOnLoad) {
         calInitialLoaded = true;
@@ -2346,16 +2407,356 @@
         });
       }
 
-      // Reset filter button helper: clears form inputs immediately
+      // ========================================================
+      // ADMIN APPOINTMENTS AJAX PAGINATION & FILTERING
+      // ========================================================
+      const tbodyEl = document.getElementById('adminBookingsTableBody');
+      const mobileCardsEl = document.getElementById('adminBookingsMobileCards');
+      const pagEl = document.getElementById('adminBookingsPagination');
+      const filterForm = document.getElementById('adminBookingsFilterForm');
+      const quickViewsEl = document.getElementById('adminQuickViews');
+      const viewInput = document.getElementById('adminFilterViewInput');
+      const dateInput = document.getElementById('adminFilterDateInput');
+      const statusSelect = document.getElementById('adminFilterStatusSelect');
+      const searchInput = document.getElementById('adminSearchInput');
       const adminResetBtn = document.getElementById('adminResetFilterBtn');
-      if (adminResetBtn) {
-        adminResetBtn.addEventListener('click', function() {
-          const form = adminResetBtn.closest('form');
-          if (form) {
-            form.querySelectorAll('input:not([type="hidden"]), select').forEach(el => el.value = '');
+      const dateRangeBadge = document.getElementById('adminDateRangeBadge');
+
+      let adminBookState = {
+        view: <%- JSON.stringify(viewMode).replace(/</g, '\\u003c') %>,
+        filterDate: <%- JSON.stringify(filters.filterDate || '').replace(/</g, '\\u003c') %>,
+        filterStatus: <%- JSON.stringify(filters.filterStatus || '').replace(/</g, '\\u003c') %>,
+        search: <%- JSON.stringify(filters.search || '').replace(/</g, '\\u003c') %>,
+        page: <%= (typeof pagination !== 'undefined' && pagination) ? pagination.page : 1 %>
+      };
+      let adminBookController = null;
+      let adminSearchTimer = null;
+
+      function buildAdminUrl(st, api = false) {
+        const params = new URLSearchParams();
+        if (!api) params.set('tab', 'bookings');
+        if (st.view) params.set('view', st.view);
+        if (st.filterDate) params.set('filterDate', st.filterDate);
+        if (st.filterStatus) params.set('filterStatus', st.filterStatus);
+        if (st.search) params.set('search', st.search);
+        if (st.page > 1) params.set('page', String(st.page));
+        return (api ? '/admin/api/bookings?' : '/admin?') + params.toString();
+      }
+
+      function renderAdminDesktopRows(bookings) {
+        if (!tbodyEl) return;
+        if (!bookings.length) {
+          tbodyEl.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-secondary">No nail appointments match the selected filter.</td></tr>';
+          return;
+        }
+        tbodyEl.innerHTML = bookings.map(b => {
+          const bid = escapeHtml(b._id || b.id);
+          const ref = escapeHtml(b.bookingReference);
+          const cname = escapeHtml(b.customerName);
+          const phone = escapeHtml(b.phone);
+          const svc = escapeHtml(b.service);
+          const svcKm = escapeHtml(b.serviceKm || '');
+          let actions = '';
+          if (b.status === 'pending') {
+            actions = `
+              <form method="post" action="/admin/bookings/${bid}/status" class="d-inline">
+                <input type="hidden" name="status" value="confirmed">
+                <button type="submit" class="btn btn-sm btn-success px-2 py-1" title="Confirm booking">✓ Confirm</button>
+              </form>
+              <form method="post" action="/admin/bookings/${bid}/status" class="d-inline">
+                <input type="hidden" name="status" value="rejected">
+                <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="Reject booking">✕ Reject</button>
+              </form>`;
+          } else if (b.status === 'confirmed') {
+            actions = `
+              <form method="post" action="/admin/bookings/${bid}/status" class="d-inline">
+                <input type="hidden" name="status" value="completed">
+                <button type="submit" class="btn btn-sm btn-outline-primary px-2 py-1">Complete</button>
+              </form>
+              <form method="post" action="/admin/bookings/${bid}/status" class="d-inline" onsubmit="return confirm('Cancel this confirmed appointment?');">
+                <input type="hidden" name="status" value="cancelled">
+                <button type="submit" class="btn btn-sm btn-outline-secondary px-2 py-1">Cancel</button>
+              </form>`;
+          } else {
+            actions = '<span class="text-muted small fst-italic me-2">Archived</span>';
           }
+          return `
+            <tr>
+              <td class="ps-3">
+                <strong class="text-primary font-monospace">${ref}</strong>
+                <div class="text-dark fw-bold">${escapeHtml(b.date)}</div>
+                <small class="badge bg-light text-secondary">${escapeHtml(b.source || 'website').toUpperCase()}</small>
+              </td>
+              <td>
+                <div class="fw-bold text-dark">${cname}</div>
+                <div><a href="tel:${phone}" class="text-decoration-none text-secondary">${phone}</a></div>
+                ${b.telegramId ? `<small class="text-primary">Telegram ID: ${escapeHtml(b.telegramId)}</small>` : ''}
+                ${b.notes ? `<div class="text-muted small fst-italic">"${escapeHtml(b.notes)}"</div>` : ''}
+              </td>
+              <td>
+                <strong>${svc}</strong>
+                <div class="text-muted small">${svcKm}</div>
+                <div class="text-danger fw-bold">$${escapeHtml(b.price)}</div>
+              </td>
+              <td>
+                <strong>${escapeHtml(b.time)} - ${escapeHtml(b.endTime)}</strong>
+                <div class="text-muted small">(${escapeHtml(b.durationMinutes)} mins)</div>
+              </td>
+              <td><span class="badge-status badge-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span></td>
+              <td class="text-end pe-3">
+                <div class="admin-action-btn-group">
+                  ${actions}
+                  <button type="button" class="btn btn-sm btn-light border px-2 py-1"
+                    data-bs-toggle="modal" data-bs-target="#rescheduleModal"
+                    data-id="${bid}" data-ref="${ref}"
+                    data-date="${escapeHtml(b.date)}" data-time="${escapeHtml(b.time)}"
+                    data-duration="${escapeHtml(b.durationMinutes)}" data-name="${cname}">
+                    🗓️ Reschedule
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1"
+                    data-bs-toggle="modal" data-bs-target="#deleteBookingModal"
+                    data-id="${bid}" data-ref="${ref}"
+                    data-name="${cname}" data-service="${svc}"
+                    data-date="${escapeHtml(b.date)}" data-time="${escapeHtml(b.time)}">
+                    🗑️ Delete
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      function renderAdminMobileCards(bookings) {
+        if (!mobileCardsEl) return;
+        if (!bookings.length) {
+          mobileCardsEl.innerHTML = '<div class="admin-card-empty"><div class="admin-card-empty-icon">📅</div><div>No nail appointments match the selected filter.</div></div>';
+          return;
+        }
+        mobileCardsEl.innerHTML = bookings.map(b => {
+          const bid = escapeHtml(b._id || b.id);
+          const ref = escapeHtml(b.bookingReference);
+          const cname = escapeHtml(b.customerName);
+          const phone = escapeHtml(b.phone);
+          const svc = escapeHtml(b.service);
+          let actions = '';
+          if (b.status === 'pending') {
+            actions = `
+              <form method="post" action="/admin/bookings/${bid}/status"><input type="hidden" name="status" value="confirmed"><button type="submit" class="admin-card-btn admin-card-btn--success">✓ Confirm</button></form>
+              <form method="post" action="/admin/bookings/${bid}/status"><input type="hidden" name="status" value="rejected"><button type="submit" class="admin-card-btn admin-card-btn--danger-outline">✕ Reject</button></form>`;
+          } else if (b.status === 'confirmed') {
+            actions = `
+              <form method="post" action="/admin/bookings/${bid}/status"><input type="hidden" name="status" value="completed"><button type="submit" class="admin-card-btn admin-card-btn--primary-outline">✅ Complete</button></form>
+              <form method="post" action="/admin/bookings/${bid}/status" onsubmit="return confirm('Cancel this confirmed appointment?');"><input type="hidden" name="status" value="cancelled"><button type="submit" class="admin-card-btn admin-card-btn--secondary-outline">Cancel</button></form>`;
+          } else {
+            actions = '<span class="text-muted small fst-italic">Archived</span>';
+          }
+          return `
+            <div class="admin-record-card">
+              <div class="admin-card-header">
+                <div class="admin-card-title">
+                  <span class="admin-card-name">${cname}</span>
+                  <span class="badge-status badge-${escapeHtml(b.status)}">${escapeHtml(b.status)}</span>
+                </div>
+                <div class="admin-card-ref font-monospace">${ref}</div>
+              </div>
+              <div class="admin-card-body">
+                <div class="admin-card-row"><span class="admin-card-label">📅 Date</span><span class="admin-card-value fw-bold">${escapeHtml(b.date)}</span></div>
+                <div class="admin-card-row"><span class="admin-card-label">⏰ Time</span><span class="admin-card-value"><strong>${escapeHtml(b.time)} – ${escapeHtml(b.endTime)}</strong> (${escapeHtml(b.durationMinutes)} mins)</span></div>
+                <div class="admin-card-row"><span class="admin-card-label">💅 Service</span><span class="admin-card-value"><strong>${svc}</strong>${b.serviceKm ? `<br><span class="text-muted small">${escapeHtml(b.serviceKm)}</span>` : ''}</span></div>
+                <div class="admin-card-row"><span class="admin-card-label">💰 Price</span><span class="admin-card-value text-danger fw-bold">$${escapeHtml(b.price)}</span></div>
+                <div class="admin-card-row"><span class="admin-card-label">📞 Phone</span><span class="admin-card-value"><a href="tel:${phone}" class="text-decoration-none">${phone}</a></span></div>
+                ${b.telegramId ? `<div class="admin-card-row"><span class="admin-card-label">✈️ Telegram</span><span class="admin-card-value text-primary small">${escapeHtml(b.telegramId)}</span></div>` : ''}
+                <div class="admin-card-row"><span class="admin-card-label">📲 Source</span><span class="admin-card-value"><span class="badge bg-light text-secondary border">${escapeHtml(b.source || 'website').toUpperCase()}</span></span></div>
+                ${b.notes ? `<div class="admin-card-row admin-card-row--full"><span class="admin-card-label">📝 Notes</span><span class="admin-card-value fst-italic text-muted">"${escapeHtml(b.notes)}"</span></div>` : ''}
+              </div>
+              <div class="admin-card-actions">
+                ${actions}
+                <button type="button" class="admin-card-btn admin-card-btn--light"
+                  data-bs-toggle="modal" data-bs-target="#rescheduleModal"
+                  data-id="${bid}" data-ref="${ref}"
+                  data-date="${escapeHtml(b.date)}" data-time="${escapeHtml(b.time)}"
+                  data-duration="${escapeHtml(b.durationMinutes)}" data-name="${cname}">🗓️ Reschedule</button>
+                <button type="button" class="admin-card-btn admin-card-btn--danger-outline"
+                  data-bs-toggle="modal" data-bs-target="#deleteBookingModal"
+                  data-id="${bid}" data-ref="${ref}"
+                  data-name="${cname}" data-service="${svc}"
+                  data-date="${escapeHtml(b.date)}" data-time="${escapeHtml(b.time)}">🗑️ Delete</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      function renderAdminPagination(p) {
+        if (!pagEl) return;
+        if (!p || p.total <= 0) { pagEl.innerHTML = ''; return; }
+        let controls = '';
+        if (p.totalPages > 1) {
+          const startP = Math.max(1, p.page - 2);
+          const endP = Math.min(p.totalPages, p.page + 2);
+          let pageBtns = '';
+          for (let i = startP; i <= endP; i++) {
+            pageBtns += `<a class="salon-page-btn ${i === p.page ? 'active' : ''}" href="${escapeHtml(buildAdminUrl({ ...adminBookState, page: i }))}" data-admin-page="${i}">${i}</a>`;
+          }
+          controls = `
+            <div class="salon-pagination-controls">
+              <a class="salon-page-btn ${!p.hasPrev ? 'disabled' : ''}" href="${escapeHtml(buildAdminUrl({ ...adminBookState, page: Math.max(1, p.page - 1) }))}" data-admin-page="${Math.max(1, p.page - 1)}">‹ Prev</a>
+              ${pageBtns}
+              <a class="salon-page-btn ${!p.hasNext ? 'disabled' : ''}" href="${escapeHtml(buildAdminUrl({ ...adminBookState, page: Math.min(p.totalPages, p.page + 1) }))}" data-admin-page="${Math.min(p.totalPages, p.page + 1)}">Next ›</a>
+            </div>`;
+        }
+        pagEl.innerHTML = `
+          <nav class="salon-pagination-bar" aria-label="Appointments Pagination">
+            <div class="salon-pagination-info">Page ${p.page} of ${p.totalPages} (${p.total} appointments)</div>
+            ${controls}
+          </nav>`;
+      }
+
+      function syncAdminUiControls() {
+        if (quickViewsEl) {
+          quickViewsEl.querySelectorAll('a[data-admin-view]').forEach(a => {
+            const isActive = a.getAttribute('data-admin-view') === adminBookState.view;
+            a.classList.toggle('btn-dark', isActive);
+            a.classList.toggle('btn-outline-secondary', !isActive);
+          });
+        }
+        if (viewInput) viewInput.value = adminBookState.view;
+        if (dateInput && dateInput.value !== adminBookState.filterDate) dateInput.value = adminBookState.filterDate;
+        if (statusSelect && statusSelect.value !== adminBookState.filterStatus) statusSelect.value = adminBookState.filterStatus;
+        if (searchInput && searchInput.value !== adminBookState.search) searchInput.value = adminBookState.search;
+      }
+
+      async function loadAdminBookings(nextState, pushHistory = true) {
+        adminBookState = { ...adminBookState, ...nextState };
+        syncAdminUiControls();
+        if (adminBookController) adminBookController.abort();
+        adminBookController = new AbortController();
+        if (tbodyEl) tbodyEl.style.opacity = '0.6';
+        if (mobileCardsEl) mobileCardsEl.style.opacity = '0.6';
+
+        try {
+          const res = await fetch(buildAdminUrl(adminBookState, true), { signal: adminBookController.signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!data.success) return;
+
+          adminBookState.page = data.pagination.page;
+          renderAdminDesktopRows(data.bookings || []);
+          renderAdminMobileCards(data.bookings || []);
+          renderAdminPagination(data.pagination);
+
+          if (dateRangeBadge && data.dateRangeLabel) dateRangeBadge.innerText = '📅 ' + data.dateRangeLabel;
+          const totalItems = data.pagination ? data.pagination.total : 0;
+          const tabCount = document.getElementById('adminBookingsTabCount');
+          const drawerCount = document.getElementById('adminDrawerBookingsCount');
+          if (tabCount) tabCount.innerText = totalItems;
+          if (drawerCount) drawerCount.innerText = totalItems;
+
+          if (data.stats) {
+            const st = document.getElementById('statTodayCount');
+            const sp = document.getElementById('statPendingCount');
+            const sc = document.getElementById('statConfirmedCount');
+            const sa = document.getElementById('statTotalCount');
+            if (st) st.innerText = data.stats.todayCount;
+            if (sp) sp.innerText = data.stats.pendingCount;
+            if (sc) sc.innerText = data.stats.confirmedCount;
+            if (sa) sa.innerText = data.stats.totalCount;
+          }
+
+          if (pushHistory) {
+            history.pushState({ adminBookState: { ...adminBookState } }, '', buildAdminUrl(adminBookState, false));
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError') console.error('[Admin Pagination Error]', err);
+        } finally {
+          if (tbodyEl) tbodyEl.style.opacity = '1';
+          if (mobileCardsEl) mobileCardsEl.style.opacity = '1';
+        }
+      }
+
+      if (quickViewsEl) {
+        quickViewsEl.addEventListener('click', function (e) {
+          const link = e.target.closest('a[data-admin-view]');
+          if (!link) return;
+          e.preventDefault();
+          const v = link.getAttribute('data-admin-view');
+          loadAdminBookings({ view: v, filterDate: '', search: '', page: 1 }, true);
         });
       }
+
+      if (filterForm) {
+        filterForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const fd = (dateInput?.value || '').trim();
+          const fsVal = (statusSelect?.value || '').trim();
+          const sq = (searchInput?.value || '').trim();
+          const nextView = (fd || sq) ? 'custom' : (adminBookState.view === 'custom' ? '7days' : adminBookState.view);
+          loadAdminBookings({ view: nextView, filterDate: fd, filterStatus: fsVal, search: sq, page: 1 }, true);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          clearTimeout(adminSearchTimer);
+          adminSearchTimer = setTimeout(() => {
+            const sq = searchInput.value.trim();
+            const fd = (dateInput?.value || '').trim();
+            const fsVal = (statusSelect?.value || '').trim();
+            const nextView = (fd || sq) ? 'custom' : '7days';
+            loadAdminBookings({ view: nextView, filterDate: fd, filterStatus: fsVal, search: sq, page: 1 }, true);
+          }, 280);
+        });
+      }
+
+      if (dateInput) {
+        dateInput.addEventListener('change', function () {
+          const fd = dateInput.value.trim();
+          const sq = (searchInput?.value || '').trim();
+          const fsVal = (statusSelect?.value || '').trim();
+          loadAdminBookings({ view: (fd || sq) ? 'custom' : '7days', filterDate: fd, filterStatus: fsVal, search: sq, page: 1 }, true);
+        });
+      }
+
+      if (statusSelect) {
+        statusSelect.addEventListener('change', function () {
+          const fsVal = statusSelect.value.trim();
+          loadAdminBookings({ filterStatus: fsVal, page: 1 }, true);
+        });
+      }
+
+      if (adminResetBtn) {
+        adminResetBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          loadAdminBookings({ view: '7days', filterDate: '', filterStatus: '', search: '', page: 1 }, true);
+        });
+      }
+
+      if (pagEl) {
+        pagEl.addEventListener('click', function (e) {
+          const link = e.target.closest('a[data-admin-page]');
+          if (!link || link.classList.contains('disabled')) return;
+          e.preventDefault();
+          const p = parseInt(link.getAttribute('data-admin-page'), 10) || 1;
+          loadAdminBookings({ page: p }, true);
+          document.getElementById('bookings-pane')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      window.addEventListener('popstate', function (e) {
+        if (e.state && e.state.adminBookState) {
+          loadAdminBookings(e.state.adminBookState, false);
+        } else {
+          const sp = new URLSearchParams(window.location.search);
+          if (!sp.get('tab') || sp.get('tab') === 'bookings') {
+            loadAdminBookings({
+              view: sp.get('view') || (sp.get('filterDate') || sp.get('search') ? 'custom' : '7days'),
+              filterDate: sp.get('filterDate') || '',
+              filterStatus: sp.get('filterStatus') || '',
+              search: sp.get('search') || '',
+              page: parseInt(sp.get('page'), 10) || 1
+            }, false);
+          }
+        }
+      });
     })();
   </script>
 </body>

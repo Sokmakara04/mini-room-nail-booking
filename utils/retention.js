@@ -101,7 +101,11 @@ async function executeExpiredBookingsCleanup(supabase, options = {}) {
     try {
       const fs = require('fs');
       const path = require('path');
-      const backupDir = path.join(__dirname, '../scratch/backups');
+      const os = require('os');
+      // Vercel Serverless Functions have a read-only filesystem except /tmp
+      const backupDir = process.env.VERCEL
+        ? path.join(os.tmpdir(), 'mini-room-backups')
+        : path.join(__dirname, '../scratch/backups');
       if (!fs.existsSync(backupDir)) {
         fs.mkdirSync(backupDir, { recursive: true });
       }

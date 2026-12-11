@@ -1,40 +1,61 @@
 <!doctype html>
 <html lang="<%= lang %>">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title><%= salonName %> | <%= lang === 'km' ? 'សេវាកម្មក្រចកដៃ' : 'Fingernail Services Menu' %></title>
+  <title>
+    <%= salonName %> | <%= lang==='km' ? 'សេវាកម្មក្រចកដៃ' : 'Fingernail Services Menu' %>
+  </title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>">
 </head>
+
 <body class="has-bottom-nav">
   <!-- Top Navigation (Compact, App-Like) -->
   <nav class="salon-nav">
     <div class="container d-flex align-items-center justify-content-between position-relative">
       <a class="salon-brand" href="/?lang=<%= lang %>">
         <span class="brand-logo-icon">💅</span>
-        <span><%= salonName %></span>
+        <span>
+          <%= salonName %>
+        </span>
       </a>
 
       <div class="d-flex align-items-center gap-2 gap-md-3">
-        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>"><%= lang === 'km' ? 'ទំព័រដើម' : 'Home' %></a>
-        <a class="nav-link active d-none d-md-inline" href="/services?lang=<%= lang %>"><%= lang === 'km' ? 'សេវាកម្ម' : 'Services' %></a>
-        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>#location"><%= lang === 'km' ? 'ទីតាំងហាង' : 'Our Location' %></a>
-        <a class="nav-link d-none d-md-inline" href="/status?lang=<%= lang %>"><%= lang === 'km' ? 'ពិនិត្យការកក់' : 'Check Status' %></a>
-        
+        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>">
+          <%= lang==='km' ? 'ទំព័រដើម' : 'Home' %>
+        </a>
+        <a class="nav-link active d-none d-md-inline" href="/services?lang=<%= lang %>">
+          <%= lang==='km' ? 'សេវាកម្ម' : 'Services' %>
+        </a>
+        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>#location">
+          <%= lang==='km' ? 'ទីតាំងហាង' : 'Our Location' %>
+        </a>
+        <a class="nav-link d-none d-md-inline" href="/status?lang=<%= lang %>">
+          <%= lang==='km' ? 'ពិនិត្យការកក់' : 'Check Status' %>
+        </a>
+
         <div class="lang-switch">
           <a href="?lang=en" class="<%= lang === 'en' ? 'active' : '' %>" aria-label="English">EN</a>
           <a href="?lang=km" class="<%= lang === 'km' ? 'active' : '' %>" aria-label="Khmer">ខ្មែរ</a>
         </div>
 
         <a class="btn-nail btn-nail-sm d-none d-sm-inline-flex" href="/book?lang=<%= lang %>">
-          <%= lang === 'km' ? 'កក់ណាត់ជួប' : 'Book Appointment' %>
+          <%= lang==='km' ? 'កក់ណាត់ជួប' : 'Book Appointment' %>
         </a>
 
         <!-- Mobile Menu Toggle Button -->
-        <button class="salon-menu-toggle" id="salonMenuToggle" type="button" aria-label="<%= lang==='km' ? 'បើកបញ្ជីម៉ឺនុយ' : 'Toggle navigation' %>" aria-expanded="false">
+        <button class="salon-menu-toggle" id="salonMenuToggle" type="button"
+          aria-label="<%= lang==='km' ? 'បើកបញ្ជីម៉ឺនុយ' : 'Toggle navigation' %>" aria-expanded="false">
           ☰
         </button>
       </div>
@@ -69,89 +90,179 @@
 
   <main class="container py-3 py-md-4">
     <div class="text-center max-w-700 mx-auto mb-3 mb-md-4">
-      <span class="hero-eyebrow">💅 <%= lang === 'km' ? 'តារាងសេវាកម្មក្រចកដៃផ្តាច់មុខ' : 'FINGERNAIL SERVICES ONLY' %></span>
-      <h1 class="fw-bold mt-1 h2"><%= lang === 'km' ? 'សេវាកម្មថែទាំនិងរចនាម៉ូដក្រចកដៃ' : 'Signature Fingernail Services' %></h1>
-      <p class="text-secondary small mb-0"><%= lang === 'km' ? 'គ្រប់សេវាកម្មទាំងអស់ត្រូវបានបម្រើដោយជាងជំនាញ ជាមួយសម្ភារៈគ្មានជាតិពុល និងអនាម័យខ្ពស់បំផុត។' : 'Expert care for your hands and nails. We specialize only in premium fingernail treatments and hand care.' %></p>
+      <span class="hero-eyebrow">💅 <%= lang==='km' ? 'តារាងសេវាកម្មក្រចកដៃផ្តាច់មុខ' : 'FINGERNAIL SERVICES ONLY' %>
+          </span>
+      <h1 class="fw-bold mt-1 h2">
+        <%= lang==='km' ? 'សេវាកម្មថែទាំនិងរចនាម៉ូដក្រចកដៃ' : 'Signature Fingernail Services' %>
+      </h1>
+      <p class="text-secondary small mb-0">
+        <%= lang==='km' ? 'គ្រប់សេវាកម្មទាំងអស់ត្រូវបានបម្រើដោយជាងជំនាញ ជាមួយសម្ភារៈគ្មានជាតិពុល និងអនាម័យខ្ពស់បំផុត។'
+          : 'Expert care for your hands and nails. We specialize only in premium fingernail treatments and hand care.'
+          %>
+      </p>
+    </div>
+
+    <!-- Search + Category Filter Navigation -->
+    <div class="max-w-700 mx-auto mb-3">
+      <form id="servicesSearchForm" method="get" action="/services" class="input-group input-group-sm">
+        <input type="hidden" name="lang" value="<%= lang %>">
+        <span class="input-group-text bg-white border-end-0 text-muted">🔍</span>
+        <input type="search" id="servicesSearchInput" name="q" class="form-control border-start-0 ps-0"
+          value="<%= (typeof filters !== 'undefined' && filters && filters.q) ? filters.q : '' %>"
+          placeholder="<%= lang === 'km' ? 'ស្វែងរកសេវាកម្មក្រចក...' : 'Search nail services (e.g. Gel, French, Art)...' %>"
+          autocomplete="off">
+        <button type="submit" class="btn btn-dark px-3 fw-bold">
+          <%= lang==='km' ? 'ស្វែងរក' : 'Search' %>
+        </button>
+      </form>
     </div>
 
     <!-- Category Filter Navigation (Smooth Swipeable Chips) -->
-    <div class="d-flex align-items-center gap-2 overflow-x-auto pb-2 mb-3 mb-md-4 justify-content-start justify-content-md-center px-1" style="scrollbar-width: none;">
-      <button type="button" class="filter-chip-btn active" data-filter="all">
-        <span>✨ <%= lang === 'km' ? 'ទាំងអស់' : 'All Services' %></span>
-        <span class="badge bg-secondary-subtle text-dark ms-1"><%= services.length %></span>
-      </button>
-      <% (serviceGroups || []).forEach(g => { 
-           const groupCount = services.filter(s => String(s.groupId) === String(g.id)).length;
-           if (groupCount > 0) {
-      %>
-        <button type="button" class="filter-chip-btn" data-filter="<%= g.id %>">
-          <span><%= lang === 'km' ? g.nameKm : g.name %></span>
-          <span class="badge bg-secondary-subtle text-dark ms-1"><%= groupCount %></span>
-        </button>
-      <% } }) %>
+    <div
+      class="d-flex align-items-center gap-2 overflow-x-auto pb-2 mb-3 mb-md-4 justify-content-start justify-content-md-center px-1"
+      style="scrollbar-width: none;">
+        <% const activeGroup=(typeof filters !=='undefined' && filters && filters.group) ? filters.group : 'all' ; %>
+          <button type="button" class="filter-chip-btn <%= activeGroup === 'all' ? 'active' : '' %>" data-filter="all">
+            <span>✨ <%= lang==='km' ? 'ទាំងអស់' : 'All Services' %></span>
+            <span class="badge bg-secondary-subtle text-dark ms-1">
+              <%= typeof allServicesCount !=='undefined' ? allServicesCount : services.length %>
+            </span>
+          </button>
+          <% (serviceGroups || []).forEach(g=> {
+            const groupCount = (typeof groupCounts !== 'undefined' && groupCounts) ? (groupCounts[String(g.id)] || 0) :
+            services.filter(s => String(s.groupId) === String(g.id)).length;
+            if (groupCount > 0) {
+            %>
+              <button type="button" class="filter-chip-btn <%= activeGroup === String(g.id) ? 'active' : '' %>"
+                data-filter="<%= g.id %>">
+                <span>
+                  <%= lang==='km' ? g.nameKm : g.name %>
+                </span>
+                <span class="badge bg-secondary-subtle text-dark ms-1">
+                  <%= groupCount %>
+                </span>
+              </button>
+              <% } }) %>
     </div>
 
-    <!-- Grouped Services List -->
+    <!-- Grouped Services List (Server-side Paginated) -->
     <div id="serviceGroupsContainer">
-      <% 
-        const groupsToDisplay = (serviceGroups && serviceGroups.length > 0) 
-          ? serviceGroups.filter(g => services.some(s => String(s.groupId) === String(g.id)))
-          : [{ id: 'grp-all', name: 'All Services', nameKm: 'សេវាកម្មទាំងអស់' }];
+      <% const groupsToDisplay=(serviceGroups && serviceGroups.length> 0)
+        ? serviceGroups.filter(g => services.some(s => String(s.groupId) === String(g.id)))
+        : [{ id: 'grp-all', name: 'All Services', nameKm: 'សេវាកម្មទាំងអស់' }];
 
-        groupsToDisplay.forEach(g => {
+        if (services.length === 0) {
+        %>
+        <div class="glass-card text-center py-5">
+          <div class="fs-2 mb-2">🔍</div>
+          <h4 class="fw-bold">
+            <%= lang==='km' ? 'រកមិនឃើញសេវាកម្មទេ' : 'No Matching Services Found' %>
+          </h4>
+          <p class="text-secondary small mb-0">
+            <%= lang==='km' ? 'សូមសាកល្បងស្វែងរកពាក្យផ្សេង ឬជ្រើសក្រុមផ្សេង។'
+              : 'Try clearing your search or choosing another category.' %>
+          </p>
+        </div>
+        <% } else { groupsToDisplay.forEach(g=> {
           const groupServices = services.filter(s => String(s.groupId) === String(g.id));
           if (groupServices.length > 0) {
-      %>
-        <section class="service-group-section mb-4 mb-md-5" data-group="<%= g.id %>" id="group-<%= g.id %>">
-          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
-            <div>
-              <h2 class="h4 fw-bold mb-1 text-dark">
-                💅 <%= lang === 'km' ? g.nameKm : g.name %>
-                <span class="text-secondary small fw-normal ms-1">(<%= lang === 'km' ? g.name : g.nameKm %>)</span>
-              </h2>
-              <% if (g.description || g.descriptionKm) { %>
-                <p class="text-secondary small mb-0"><%= lang === 'km' ? (g.descriptionKm || g.description) : (g.description || g.descriptionKm) %></p>
-              <% } %>
+          %>
+          <section class="service-group-section mb-4 mb-md-5" data-group="<%= g.id %>" id="group-<%= g.id %>">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+              <div>
+                <h2 class="h4 fw-bold mb-1 text-dark">
+                  💅 <%= lang==='km' ? g.nameKm : g.name %>
+                    <span class="text-secondary small fw-normal ms-1">(<%= lang==='km' ? g.name : g.nameKm %>)</span>
+                </h2>
+                <% if (g.description || g.descriptionKm) { %>
+                  <p class="text-secondary small mb-0">
+                    <%= lang==='km' ? (g.descriptionKm || g.description) : (g.description || g.descriptionKm) %>
+                  </p>
+                  <% } %>
+              </div>
+              <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill small">
+                <%= groupServices.length %>
+                  <%= lang==='km' ? 'សេវាកម្ម' : 'items' %>
+              </span>
             </div>
-            <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill small">
-              <%= groupServices.length %> <%= lang === 'km' ? 'សេវាកម្ម' : 'items' %>
-            </span>
-          </div>
 
-          <div class="row g-3 g-md-4">
-            <% groupServices.forEach(s => { %>
-              <div class="col-12 col-md-6 col-lg-4 service-card-col">
-                <div class="service-card h-100 d-flex flex-column">
-                  <div class="service-img-wrap">
-                    <img src="<%= s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80' %>" alt="<%= s.name %>" loading="lazy">
-                    <span class="service-price-badge">$<%= s.price %></span>
-                  </div>
-                  <div class="service-body d-flex flex-column flex-grow-1">
-                    <h3 class="service-title"><%= lang === 'km' ? s.nameKm : s.name %></h3>
-                    <div class="service-duration mb-2">
-                      ⏱️ <%= s.durationMinutes %> <%= lang === 'km' ? 'នាទី' : 'mins' %>
+            <div class="row g-3 g-md-4">
+              <% groupServices.forEach(s=> { %>
+                <div class="col-12 col-md-6 col-lg-4 service-card-col">
+                  <div class="service-card h-100 d-flex flex-column">
+                    <div class="service-img-wrap">
+                      <img
+                        src="<%= s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80' %>"
+                        alt="<%= s.name %>" loading="lazy" decoding="async">
+                      <span class="service-price-badge">$<%= s.price %></span>
                     </div>
-                    <p class="service-desc flex-grow-1"><%= lang === 'km' ? (s.descriptionKm || s.description) : (s.description || s.descriptionKm) %></p>
-                    <a href="/book?serviceId=<%= s._id %>&lang=<%= lang %>" class="btn-nail w-100 mt-auto">
-                      📅 <%= lang === 'km' ? 'កក់សេវាកម្មនេះ' : 'Book This Service' %>
-                    </a>
+                    <div class="service-body d-flex flex-column flex-grow-1">
+                      <h3 class="service-title">
+                        <%= lang==='km' ? s.nameKm : s.name %>
+                      </h3>
+                      <div class="service-duration mb-2">
+                        ⏱️ <%= s.durationMinutes %>
+                          <%= lang==='km' ? 'នាទី' : 'mins' %>
+                      </div>
+                      <p class="service-desc flex-grow-1">
+                        <%= lang==='km' ? (s.descriptionKm || s.description) : (s.description || s.descriptionKm) %>
+                      </p>
+                      <a href="/book?serviceId=<%= s._id %>&lang=<%= lang %>" class="btn-nail w-100 mt-auto">
+                        📅 <%= lang==='km' ? 'កក់សេវាកម្មនេះ' : 'Book This Service' %>
+                      </a>
+                    </div>
                   </div>
                 </div>
-              </div>
-            <% }) %>
+                <% }) %>
+            </div>
+          </section>
+            <% } }) } %>
+    </div>
+
+    <!-- Pagination Bar -->
+    <div id="servicesPagination">
+      <% if (typeof pagination !=='undefined' && pagination && pagination.totalPages> 1) { %>
+        <nav class="salon-pagination-bar" aria-label="Services Pagination">
+          <div class="salon-pagination-info">
+            <%= lang==='km' ? `ទំព័រ ${pagination.page} នៃ ${pagination.totalPages} (សរុប ${pagination.total})` : `Page
+              ${pagination.page} of ${pagination.totalPages} (${pagination.total} services)` %>
           </div>
-        </section>
-      <% } }) %>
+          <div class="salon-pagination-controls">
+            <a class="salon-page-btn <%= !pagination.hasPrev ? 'disabled' : '' %>"
+              href="/services?group=<%= encodeURIComponent(activeGroup) %>&q=<%= encodeURIComponent(filters?.q || '') %>&page=<%= Math.max(1, pagination.page - 1) %>&lang=<%= lang %>"
+              data-page="<%= Math.max(1, pagination.page - 1) %>">
+              ‹ <%= lang==='km' ? 'មុន' : 'Prev' %>
+            </a>
+            <% for (let p=1; p <=pagination.totalPages; p++) { %>
+              <a class="salon-page-btn <%= p === pagination.page ? 'active' : '' %>"
+                href="/services?group=<%= encodeURIComponent(activeGroup) %>&q=<%= encodeURIComponent(filters?.q || '') %>&page=<%= p %>&lang=<%= lang %>"
+                data-page="<%= p %>">
+                <%= p %>
+              </a>
+              <% } %>
+                <a class="salon-page-btn <%= !pagination.hasNext ? 'disabled' : '' %>"
+                  href="/services?group=<%= encodeURIComponent(activeGroup) %>&q=<%= encodeURIComponent(filters?.q || '') %>&page=<%= Math.min(pagination.totalPages, pagination.page + 1) %>&lang=<%= lang %>"
+                  data-page="<%= Math.min(pagination.totalPages, pagination.page + 1) %>">
+                  <%= lang==='km' ? 'បន្ទាប់' : 'Next' %> ›
+                </a>
+          </div>
+        </nav>
+        <% } %>
     </div>
   </main>
 
   <!-- Footer -->
   <footer>
     <div class="container text-center">
-      <p class="mb-1"><strong><%= salonName %></strong></p>
+      <p class="mb-1"><strong>
+          <%= salonName %>
+        </strong></p>
       <p class="small text-secondary mb-0">
-        © <%= new Date().getFullYear() %> <%= salonName %>. <%= lang === 'km' ? 'រក្សាសិទ្ធិគ្រប់យ៉ាង' : 'All rights reserved.' %>
-        • <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-secondary">📍 <%= lang === 'km' ? 'ទីតាំងហាង (Google Maps)' : 'Our Location (Google Maps)' %></a>
+        © <%= new Date().getFullYear() %>
+          <%= salonName %>. <%= lang==='km' ? 'រក្សាសិទ្ធិគ្រប់យ៉ាង' : 'All rights reserved.' %>
+              • <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+                class="text-decoration-none text-secondary">📍 <%= lang==='km' ? 'ទីតាំងហាង (Google Maps)'
+                  : 'Our Location (Google Maps)' %></a>
       </p>
     </div>
   </footer>
@@ -160,12 +271,17 @@
   <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
-        <div class="modal-header border-bottom pb-3" style="background: var(--bg-sand); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
+        <div class="modal-header border-bottom pb-3"
+          style="background: var(--bg-sand); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
           <div class="d-flex align-items-center gap-2">
             <span class="fs-4">👤</span>
             <div>
-              <h5 class="modal-title fw-bold h6 mb-0" id="profileModalLabel"><%= lang === 'km' ? 'ព័ត៌មានអតិថិជន & ហាង' : 'Customer Profile & Salon' %></h5>
-              <small class="text-muted"><%= salonName %></small>
+              <h5 class="modal-title fw-bold h6 mb-0" id="profileModalLabel">
+                <%= lang==='km' ? 'ព័ត៌មានអតិថិជន & ហាង' : 'Customer Profile & Salon' %>
+              </h5>
+              <small class="text-muted">
+                <%= salonName %>
+              </small>
             </div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -173,49 +289,84 @@
         <div class="modal-body p-3 p-sm-4">
           <div class="glass-card-subtle mb-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="fw-bold small text-dark">📋 <%= lang === 'km' ? 'ព័ត៌មានដែលបានរក្សាទុក' : 'Saved Customer Info' %></span>
-              <span class="badge bg-light text-secondary border small"><%= lang === 'km' ? 'ស្វ័យប្រវត្តិ' : 'Auto-Saved' %></span>
+              <span class="fw-bold small text-dark">📋 <%= lang==='km' ? 'ព័ត៌មានដែលបានរក្សាទុក' : 'Saved Customer Info'
+                  %></span>
+              <span class="badge bg-light text-secondary border small">
+                <%= lang==='km' ? 'ស្វ័យប្រវត្តិ' : 'Auto-Saved' %>
+              </span>
             </div>
             <div id="profileSavedDetails">
               <p class="small text-muted mb-0" id="profileNoSavedInfo">
-                <%= lang === 'km' ? 'ព័ត៌មានឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នកនឹងត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅពេលកក់លើកដំបូង។' : 'Your name and phone number will be remembered here after your first booking.' %>
+                <%= lang==='km'
+                  ? 'ព័ត៌មានឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នកនឹងត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅពេលកក់លើកដំបូង។'
+                  : 'Your name and phone number will be remembered here after your first booking.' %>
               </p>
               <div id="profileSavedContent" class="d-none">
-                <div class="small"><strong><%= lang === 'km' ? 'ឈ្មោះ៖' : 'Name:' %></strong> <span id="profNameDisplay">-</span></div>
-                <div class="small"><strong><%= lang === 'km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %></strong> <span id="profPhoneDisplay">-</span></div>
+                <div class="small"><strong>
+                    <%= lang==='km' ? 'ឈ្មោះ៖' : 'Name:' %>
+                  </strong> <span id="profNameDisplay">-</span></div>
+                <div class="small"><strong>
+                    <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
+                  </strong> <span id="profPhoneDisplay">-</span></div>
               </div>
             </div>
           </div>
 
           <div class="d-flex flex-column gap-2 mb-3">
-            <a href="/status?lang=<%= lang %>" class="btn btn-outline-dark d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="/status?lang=<%= lang %>"
+              class="btn btn-outline-dark d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>🔍</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'មើលប្រវត្តិនិងស្ថានភាពការកក់' : 'View My Appointments' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'មើលប្រវត្តិនិងស្ថានភាពការកក់' : 'View My Appointments' %>
+                </span>
               </span>
               <span>→</span>
             </a>
-            <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+              class="btn btn-outline-danger d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>🗺️</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %>
+                </span>
               </span>
               <span>↗</span>
             </a>
-            <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer"
+              class="btn btn-outline-primary d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>✈️</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'ជំនួយការកក់ Telegram Bot' : 'Telegram Booking Bot' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'ជំនួយការកក់ Telegram Bot' : 'Telegram Booking Bot' %>
+                </span>
               </span>
               <span>↗</span>
             </a>
           </div>
 
           <div class="pt-2 border-top small text-secondary">
-            <div>⏰ <strong><%= lang === 'km' ? 'ម៉ោងបើកហាង៖' : 'Hours:' %></strong> <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang === 'km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun' %>)</div>
-            <% if (settings.salonPhone) { %>
-              <div class="mt-1">📞 <strong><%= lang === 'km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %></strong> <a href="tel:<%= settings.salonPhone %>" class="text-decoration-none text-dark"><%= settings.salonPhone %></a></div>
-            <% } %>
+            <div>⏰ <strong>
+                <%= lang==='km' ? 'ម៉ោងបើកហាង៖' : 'Hours:' %>
+              </strong>
+              <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang==='km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun'
+                    %>)
+            </div>
+            <% const footerPhones = (settings.salonPhones && settings.salonPhones.length) ? settings.salonPhones : (settings.salonPhone ? [settings.salonPhone] : []); %>
+            <% if (footerPhones.length) { %>
+              <div class="mt-1">📞 <strong>
+                  <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
+                </strong>
+                <% footerPhones.forEach(function(phone, idx) { %>
+                  <a href="tel:<%= phone.replace(/\s+/g, '') %>" class="text-decoration-none text-dark">
+                    <%= phone %>
+                  </a><% if (idx < footerPhones.length - 1) { %> / <% } %>
+                <% }); %>
+              </div>
+              <% } %>
           </div>
         </div>
       </div>
@@ -226,66 +377,256 @@
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="/?lang=<%= lang %>" class="bottom-nav-item">
       <span class="bottom-nav-icon">🏠</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'ទំព័រដើម' : 'Home' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'ទំព័រដើម' : 'Home' %>
+      </span>
     </a>
     <a href="/services?lang=<%= lang %>" class="bottom-nav-item active">
       <span class="bottom-nav-icon">💅</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'សេវាកម្ម' : 'Services' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'សេវាកម្ម' : 'Services' %>
+      </span>
     </a>
     <a href="/book?lang=<%= lang %>" class="bottom-nav-item book-highlight">
       <span class="bottom-nav-icon-wrap">📅</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'កក់ណាត់' : 'Book' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'កក់ណាត់' : 'Book' %>
+      </span>
     </a>
     <a href="/status?lang=<%= lang %>" class="bottom-nav-item">
       <span class="bottom-nav-icon">🔍</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'ការកក់' : 'Bookings' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'ការកក់' : 'Bookings' %>
+      </span>
     </a>
     <a href="#" class="bottom-nav-item" data-bs-toggle="modal" data-bs-target="#profileModal">
       <span class="bottom-nav-icon">👤</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'គណនី' : 'Profile' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'គណនី' : 'Profile' %>
+      </span>
     </a>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script>
-    // Category pill filtering
-    document.querySelectorAll('.filter-chip-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-chip-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        (function () {
+          const lang = '<%= lang %>';
+          const isKm = lang === 'km';
+          const container = document.getElementById('serviceGroupsContainer');
+          const paginationWrap = document.getElementById('servicesPagination');
+          const searchForm = document.getElementById('servicesSearchForm');
+          const searchInput = document.getElementById('servicesSearchInput');
 
-        const filter = btn.getAttribute('data-filter');
-        const sections = document.querySelectorAll('.service-group-section');
+          let state = {
+            group: <%- JSON.stringify((typeof filters !== 'undefined' && filters && filters.group) ? filters.group : 'all').replace(/</g, '\\u003c') %>,
+            q: <%- JSON.stringify((typeof filters !== 'undefined' && filters && filters.q) ? filters.q : '').replace(/</g, '\\u003c') %>,
+            page: <%= (typeof pagination !== 'undefined' && pagination) ? pagination.page : 1 %>
+          };
+      let activeController = null;
+      let searchTimer = null;
 
-        sections.forEach(sec => {
-          if (filter === 'all' || sec.getAttribute('data-group') === filter) {
-            sec.style.display = 'block';
-          } else {
-            sec.style.display = 'none';
+          function esc(str) {
+            return String(str || '')
+              .replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#39;');
           }
+
+          function buildPageUrl(group, q, page) {
+            const params = new URLSearchParams();
+            if (group && group !== 'all') params.set('group', group);
+            if (q) params.set('q', q);
+            if (page > 1) params.set('page', String(page));
+            params.set('lang', lang);
+            return '/services?' + params.toString();
+          }
+
+          function renderServices(data) {
+            if (!container) return;
+            const groups = data.serviceGroups || [];
+            const items = data.services || [];
+            const p = data.pagination || { page: 1, totalPages: 1, total: items.length, hasPrev: false, hasNext: false };
+
+            if (items.length === 0) {
+              container.innerHTML = `
+            <div class="glass-card text-center py-5">
+              <div class="fs-2 mb-2">🔍</div>
+              <h4 class="fw-bold">${isKm ? 'រកមិនឃើញសេវាកម្មទេ' : 'No Matching Services Found'}</h4>
+              <p class="text-secondary small mb-0">${isKm ? 'សូមសាកល្បងស្វែងរកពាក្យផ្សេង ឬជ្រើសក្រុមផ្សេង។' : 'Try clearing your search or choosing another category.'}</p>
+            </div>`;
+            } else {
+              const groupsToDisplay = groups.length > 0
+                ? groups.filter(g => items.some(s => String(s.groupId) === String(g.id)))
+                : [{ id: 'grp-all', name: 'All Services', nameKm: 'សេវាកម្មទាំងអស់' }];
+
+              container.innerHTML = groupsToDisplay.map(g => {
+                const gItems = items.filter(s => String(s.groupId) === String(g.id));
+                if (gItems.length === 0) return '';
+                const desc = isKm ? (g.descriptionKm || g.description) : (g.description || g.descriptionKm);
+                const cardsHtml = gItems.map(s => {
+                  const title = isKm ? (s.nameKm || s.name) : s.name;
+                  const sDesc = isKm ? (s.descriptionKm || s.description) : (s.description || s.descriptionKm);
+                  const img = s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80';
+                  return `
+                <div class="col-12 col-md-6 col-lg-4 service-card-col">
+                  <div class="service-card h-100 d-flex flex-column">
+                    <div class="service-img-wrap">
+                      <img src="${esc(img)}" alt="${esc(s.name)}" loading="lazy" decoding="async">
+                      <span class="service-price-badge">$${esc(s.price)}</span>
+                    </div>
+                    <div class="service-body d-flex flex-column flex-grow-1">
+                      <h3 class="service-title">${esc(title)}</h3>
+                      <div class="service-duration mb-2">⏱️ ${esc(s.durationMinutes)} ${isKm ? 'នាទី' : 'mins'}</div>
+                      <p class="service-desc flex-grow-1">${esc(sDesc)}</p>
+                      <a href="/book?serviceId=${encodeURIComponent(s._id)}&lang=${lang}" class="btn-nail w-100 mt-auto">
+                        📅 ${isKm ? 'កក់សេវាកម្មនេះ' : 'Book This Service'}
+                      </a>
+                    </div>
+                  </div>
+                </div>`;
+                }).join('');
+
+                return `
+              <section class="service-group-section mb-4 mb-md-5" data-group="${esc(g.id)}" id="group-${esc(g.id)}">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                  <div>
+                    <h2 class="h4 fw-bold mb-1 text-dark">
+                      💅 ${esc(isKm ? g.nameKm : g.name)}
+                      <span class="text-secondary small fw-normal ms-1">(${esc(isKm ? g.name : g.nameKm)})</span>
+                    </h2>
+                    ${desc ? `<p class="text-secondary small mb-0">${esc(desc)}</p>` : ''}
+                  </div>
+                  <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill small">
+                    ${gItems.length} ${isKm ? 'សេវាកម្ម' : 'items'}
+                  </span>
+                </div>
+                <div class="row g-3 g-md-4">${cardsHtml}</div>
+              </section>`;
+              }).join('');
+            }
+
+            if (paginationWrap) {
+              if (p.totalPages > 1) {
+                let pagesHtml = '';
+                for (let i = 1; i <= p.totalPages; i++) {
+                  pagesHtml += `<a class="salon-page-btn ${i === p.page ? 'active' : ''}" href="${esc(buildPageUrl(state.group, state.q, i))}" data-page="${i}">${i}</a>`;
+                }
+                paginationWrap.innerHTML = `
+              <nav class="salon-pagination-bar" aria-label="Services Pagination">
+                <div class="salon-pagination-info">${isKm ? `ទំព័រ ${p.page} នៃ ${p.totalPages} (សរុប ${p.total})` : `Page ${p.page} of ${p.totalPages} (${p.total} services)`}</div>
+                <div class="salon-pagination-controls">
+                  <a class="salon-page-btn ${!p.hasPrev ? 'disabled' : ''}" href="${esc(buildPageUrl(state.group, state.q, Math.max(1, p.page - 1)))}" data-page="${Math.max(1, p.page - 1)}">‹ ${isKm ? 'មុន' : 'Prev'}</a>
+                  ${pagesHtml}
+                  <a class="salon-page-btn ${!p.hasNext ? 'disabled' : ''}" href="${esc(buildPageUrl(state.group, state.q, Math.min(p.totalPages, p.page + 1)))}" data-page="${Math.min(p.totalPages, p.page + 1)}">${isKm ? 'បន្ទាប់' : 'Next'} ›</a>
+                </div>
+              </nav>`;
+              } else {
+                paginationWrap.innerHTML = '';
+              }
+            }
+          }
+
+          async function loadPage(nextState, pushHistory = true) {
+            state = { ...state, ...nextState };
+            if (activeController) activeController.abort();
+            activeController = new AbortController();
+
+            document.querySelectorAll('.filter-chip-btn').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-filter') === state.group);
+            });
+            if (searchInput && searchInput.value !== state.q) {
+              searchInput.value = state.q;
+            }
+            if (container) container.style.opacity = '0.6';
+
+            try {
+              const apiUrl = `/api/services?group=${encodeURIComponent(state.group)}&q=${encodeURIComponent(state.q)}&page=${state.page}&lang=${lang}`;
+              const res = await fetch(apiUrl, { signal: activeController.signal });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const data = await res.json();
+              if (data.success) {
+                state.page = data.pagination.page;
+                renderServices(data);
+                if (pushHistory) {
+                  history.pushState({ ...state }, '', buildPageUrl(state.group, state.q, state.page));
+                }
+              }
+            } catch (err) {
+              if (err.name !== 'AbortError') console.error('Services pagination error:', err);
+            } finally {
+              if (container) container.style.opacity = '1';
+            }
+          }
+
+          document.querySelectorAll('.filter-chip-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const filter = btn.getAttribute('data-filter') || 'all';
+              loadPage({ group: filter, page: 1 }, true);
+            });
+          });
+
+      if (paginationWrap) {
+        paginationWrap.addEventListener('click', e => {
+          const link = e.target.closest('a[data-page]');
+          if (!link || link.classList.contains('disabled')) return;
+          e.preventDefault();
+          const page = parseInt(link.getAttribute('data-page'), 10) || 1;
+          loadPage({ page }, true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         });
+      }
+
+      if (searchForm) {
+        searchForm.addEventListener('submit', e => {
+          e.preventDefault();
+          loadPage({ q: (searchInput?.value || '').trim(), page: 1 }, true);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(() => {
+            loadPage({ q: searchInput.value.trim(), page: 1 }, true);
+          }, 260);
+        });
+      }
+
+      window.addEventListener('popstate', e => {
+        if (e.state && typeof e.state.page === 'number') {
+          loadPage(e.state, false);
+        } else {
+          const sp = new URLSearchParams(window.location.search);
+          loadPage({
+            group: sp.get('group') || 'all',
+            q: sp.get('q') || '',
+            page: parseInt(sp.get('page'), 10) || 1
+          }, false);
+        }
       });
-    });
+    })();
 
     // Mobile Drawer Toggle
-    (function() {
+    (function () {
       const toggleBtn = document.getElementById('salonMenuToggle');
       const drawer = document.getElementById('salonMobileDrawer');
       if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', function(e) {
+        toggleBtn.addEventListener('click', function (e) {
           e.stopPropagation();
           const isOpen = drawer.classList.toggle('show');
           toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           toggleBtn.innerHTML = isOpen ? '✕' : '☰';
         });
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
           if (!drawer.contains(e.target) && !toggleBtn.contains(e.target) && drawer.classList.contains('show')) {
             drawer.classList.remove('show');
             toggleBtn.setAttribute('aria-expanded', 'false');
             toggleBtn.innerHTML = '☰';
           }
         });
-        document.addEventListener('keydown', function(e) {
+        document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && drawer.classList.contains('show')) {
             drawer.classList.remove('show');
             toggleBtn.setAttribute('aria-expanded', 'false');
@@ -310,8 +651,9 @@
             phoneDisp.innerText = savedPhone || '-';
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
 </body>
+
 </html>

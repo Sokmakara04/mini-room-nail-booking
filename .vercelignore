@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment files (set secrets in Vercel Dashboard)
+.env
+.env.local
+.env.production
+.env.*.local
+.dev.vars
+.dev.vars.local
+
+# Git & editor files
+.git/
+.vscode/
+.idea/
+*.log
+
+# Dev/test scratch scripts and local backups
+scratch/
+
+# Separate Cloudflare Worker deployment
+telegram-worker/
+.wrangler/
+
+# Legacy Render config & repo docs/screenshots
+render.yaml
+.render/
+images/

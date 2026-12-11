@@ -1,40 +1,63 @@
 <!doctype html>
 <html lang="<%= lang %>">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title><%= salonName %> | <%= lang === 'km' ? 'ពិនិត្យស្ថានភាពការកក់' : 'Check Booking Status' %></title>
+  <title>
+    <%= salonName %> | <%= lang==='km' ? 'ពិនិត្យស្ថានភាពការកក់' : 'Check Booking Status' %>
+  </title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>">
 </head>
+
 <body class="has-bottom-nav">
   <!-- Top Navigation (Compact, App-Like) -->
   <nav class="salon-nav">
     <div class="container d-flex align-items-center justify-content-between position-relative">
       <a class="salon-brand" href="/?lang=<%= lang %>">
         <span class="brand-logo-icon">💅</span>
-        <span><%= salonName %></span>
+        <span>
+          <%= salonName %>
+        </span>
       </a>
 
       <div class="d-flex align-items-center gap-2 gap-md-3">
-        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>"><%= lang === 'km' ? 'ទំព័រដើម' : 'Home' %></a>
-        <a class="nav-link d-none d-md-inline" href="/services?lang=<%= lang %>"><%= lang === 'km' ? 'សេវាកម្ម' : 'Services' %></a>
-        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>#location"><%= lang === 'km' ? 'ទីតាំងហាង' : 'Our Location' %></a>
-        <a class="nav-link active d-none d-md-inline" href="/status?lang=<%= lang %>"><%= lang === 'km' ? 'ពិនិត្យការកក់' : 'Check Status' %></a>
-        
+        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>">
+          <%= lang==='km' ? 'ទំព័រដើម' : 'Home' %>
+        </a>
+        <a class="nav-link d-none d-md-inline" href="/services?lang=<%= lang %>">
+          <%= lang==='km' ? 'សេវាកម្ម' : 'Services' %>
+        </a>
+        <a class="nav-link d-none d-md-inline" href="/?lang=<%= lang %>#location">
+          <%= lang==='km' ? 'ទីតាំងហាង' : 'Our Location' %>
+        </a>
+        <a class="nav-link active d-none d-md-inline" href="/status?lang=<%= lang %>">
+          <%= lang==='km' ? 'ពិនិត្យការកក់' : 'Check Status' %>
+        </a>
+
         <div class="lang-switch">
-          <a href="?lang=en<%= query ? '&query=' + encodeURIComponent(query) : '' %>" class="<%= lang === 'en' ? 'active' : '' %>" aria-label="English">EN</a>
-          <a href="?lang=km<%= query ? '&query=' + encodeURIComponent(query) : '' %>" class="<%= lang === 'km' ? 'active' : '' %>" aria-label="Khmer">ខ្មែរ</a>
+          <a href="?lang=en<%= query ? '&query=' + encodeURIComponent(query) : '' %>"
+            class="<%= lang === 'en' ? 'active' : '' %>" aria-label="English">EN</a>
+          <a href="?lang=km<%= query ? '&query=' + encodeURIComponent(query) : '' %>"
+            class="<%= lang === 'km' ? 'active' : '' %>" aria-label="Khmer">ខ្មែរ</a>
         </div>
 
         <a class="btn-nail btn-nail-sm d-none d-sm-inline-flex" href="/book?lang=<%= lang %>">
-          <%= lang === 'km' ? 'កក់ណាត់ជួប' : 'Book Appointment' %>
+          <%= lang==='km' ? 'កក់ណាត់ជួប' : 'Book Appointment' %>
         </a>
 
         <!-- Mobile Menu Toggle Button -->
-        <button class="salon-menu-toggle" id="salonMenuToggle" type="button" aria-label="<%= lang==='km' ? 'បើកបញ្ជីម៉ឺនុយ' : 'Toggle navigation' %>" aria-expanded="false">
+        <button class="salon-menu-toggle" id="salonMenuToggle" type="button"
+          aria-label="<%= lang==='km' ? 'បើកបញ្ជីម៉ឺនុយ' : 'Toggle navigation' %>" aria-expanded="false">
           ☰
         </button>
       </div>
@@ -71,97 +94,176 @@
     <div class="row justify-content-center">
       <div class="col-12 col-md-10 col-lg-8">
         <div class="text-center mb-3 mb-md-4">
-          <span class="hero-eyebrow">🔍 <%= lang === 'km' ? 'ពិនិត្យមើលការណាត់ជួប' : 'APPOINTMENT LOOKUP' %></span>
-          <h1 class="fw-bold mt-1 h2"><%= lang === 'km' ? 'ពិនិត្យស្ថានភាពការកក់ក្រចកដៃ' : 'Check Booking Status' %></h1>
-          <p class="text-secondary small mb-0"><%= lang === 'km' ? 'បញ្ចូលលេខកូដ Reference (ឧទាហរណ៍៖ NL-XXXXXX) ឬលេខទូរស័ព្ទរបស់អ្នក' : 'Enter your Booking Reference (e.g. NL-XXXXXX) or your Phone number to look up your appointment status.' %></p>
+          <span class="hero-eyebrow">🔍 <%= lang==='km' ? 'ពិនិត្យមើលការណាត់ជួប' : 'APPOINTMENT LOOKUP' %></span>
+          <h1 class="fw-bold mt-1 h2">
+            <%= lang==='km' ? 'ពិនិត្យស្ថានភាពការកក់ក្រចកដៃ' : 'Check Booking Status' %>
+          </h1>
+          <p class="text-secondary small mb-0">
+            <%= lang==='km' ? 'បញ្ចូលលេខកូដ Reference (ឧទាហរណ៍៖ NL-XXXXXX) ឬលេខទូរស័ព្ទរបស់អ្នក'
+              : 'Enter your Booking Reference (e.g. NL-XXXXXX) or your Phone number to look up your appointment status.'
+              %>
+          </p>
         </div>
 
         <!-- Search Box -->
         <div class="glass-card mb-4 p-3 p-sm-4">
-          <form method="get" action="/status" class="row g-2">
-            <input type="hidden" name="lang" value="<%= lang %>">
-            <div class="col-12 col-sm-8 col-md-9">
-              <input type="text" name="query" class="form-control" placeholder="<%= lang === 'km' ? 'បញ្ចូលលេខកូដ NL-XXXXXX ឬលេខទូរស័ព្ទ...' : 'Enter NL-XXXXXX or Phone Number...' %>" value="<%= query %>" required>
-            </div>
-            <div class="col-12 col-sm-4 col-md-3">
-              <button type="submit" class="btn-nail w-100">
-                🔍 <%= lang === 'km' ? 'ស្វែងរក' : 'Search' %>
-              </button>
-            </div>
-          </form>
+            <form id="statusSearchForm" method="get" action="/status" class="row g-2">
+              <input type="hidden" name="lang" value="<%= lang %>">
+              <div class="col-12 col-sm-8 col-md-9">
+                <input type="text" id="statusQueryInput" name="query" class="form-control"
+                  placeholder="<%= lang === 'km' ? 'បញ្ចូលលេខកូដ NL-XXXXXX ឬលេខទូរស័ព្ទ...' : 'Enter NL-XXXXXX or Phone Number...' %>"
+                  value="<%= query %>" required>
+              </div>
+              <div class="col-12 col-sm-4 col-md-3">
+                <button type="submit" class="btn-nail w-100">
+                  🔍 <%= lang==='km' ? 'ស្វែងរក' : 'Search' %>
+                </button>
+              </div>
+            </form>
         </div>
 
-        <% if (searched) { %>
-          <% if (bookings.length === 0) { %>
-            <div class="glass-card text-center py-4 py-md-5">
-              <div class="fs-1 mb-2">🔎</div>
-              <h4 class="fw-bold"><%= lang === 'km' ? 'រកមិនឃើញការកក់ទេ' : 'No Bookings Found' %></h4>
-              <p class="text-secondary small mb-3"><%= lang === 'km' ? 'សូមពិនិត្យមើលលេខកូដ ឬលេខទូរស័ព្ទម្ដងទៀត។' : 'Please check your booking reference code or phone number and try again.' %></p>
-              <a href="/book?lang=<%= lang %>" class="btn-nail"><%= lang === 'km' ? 'កក់សេវាកម្មថ្មី' : 'Book New Appointment' %></a>
-            </div>
-          <% } else { %>
-            <div class="d-flex flex-column gap-3">
-              <% bookings.forEach(b => { %>
-                <div class="glass-card p-3 p-sm-4">
-                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
-                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                      <span class="text-secondary small"><%= lang === 'km' ? 'លេខកូដ៖' : 'Ref:' %></span>
-                      <strong class="fs-5 text-dark font-monospace"><%= b.bookingReference %></strong>
-                      <button type="button" class="btn btn-sm btn-light border py-0 px-2 copy-ref-btn" data-ref="<%= b.bookingReference %>" title="Copy code">
-                        📋
-                      </button>
-                    </div>
-                    <div>
-                      <span class="badge-status badge-<%= b.status %>">
-                        <%= b.status === 'pending' ? (lang === 'km' ? 'កំពុងរង់ចាំ (Pending)' : 'Pending') :
-                            b.status === 'confirmed' ? (lang === 'km' ? 'បានបញ្ជាក់ (Confirmed)' : 'Confirmed') :
-                            b.status === 'rejected' ? (lang === 'km' ? 'បានបដិសេធ (Rejected)' : 'Rejected') :
-                            b.status === 'cancelled' ? (lang === 'km' ? 'បានបោះបង់ (Cancelled)' : 'Cancelled') :
-                            (lang === 'km' ? 'បានបញ្ចប់ (Completed)' : 'Completed') %>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="row g-3 small">
-                    <div class="col-12 col-sm-6">
-                      <span class="text-secondary">💅 <%= lang === 'km' ? 'សេវាកម្មក្រចកដៃ៖' : 'Fingernail Service:' %></span><br>
-                      <strong class="fs-6"><%= lang === 'km' ? (b.serviceKm || b.service) : b.service %></strong>
-                      <div class="text-danger fw-bold">$<%= b.price %></div>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                      <span class="text-secondary">📅 <%= lang === 'km' ? 'ថ្ងៃនិងម៉ោងណាត់ជួប៖' : 'Appointment Time:' %></span><br>
-                      <strong class="fs-6"><%= b.date %></strong><br>
-                      <span class="text-dark">⏰ <%= b.time %> - <%= b.endTime %> (<%= b.durationMinutes %> <%= lang === 'km' ? 'នាទី' : 'mins' %>)</span>
-                    </div>
-                    <div class="col-12 col-sm-6">
-                      <span class="text-secondary">👤 <%= lang === 'km' ? 'ឈ្មោះអតិថិជន៖' : 'Customer Name:' %></span><br>
-                      <strong><%= b.customerName %></strong> (<%= b.phone %>)
-                    </div>
-                    <div class="col-12 col-sm-6">
-                      <span class="text-secondary">ℹ️ <%= lang === 'km' ? 'ស្ថានភាព៖' : 'Notice:' %></span><br>
-                      <% if (b.status === 'pending') { %>
-                        <span class="text-warning-emphasis"><%= lang === 'km' ? 'ហាងកំពុងពិនិត្យសំណើរបស់អ្នក។ អ្នកនឹងទទួលបានការជូនដំណឹងនៅពេលហាងបានបញ្ជាក់។' : 'Your appointment is awaiting salon confirmation.' %></span>
-                      <% } else if (b.status === 'confirmed') { %>
-                        <span class="text-success"><%= lang === 'km' ? 'ការកក់បានជោគជ័យ! សូមអញ្ជើញមកដល់មុនម៉ោង 5-10 នាទី។' : 'Appointment confirmed! Please arrive 5-10 minutes early.' %></span>
-                        <div class="mt-2">
-                          <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-3 rounded-pill" style="min-height: 38px;">
-                            <span>🗺️</span>
-                            <span><%= lang === 'km' ? 'មើលផ្លូវទៅហាង' : 'Get Directions' %></span>
-                            <span class="small">↗</span>
-                          </a>
+        <div id="statusResultsContainer">
+          <% if (searched) { %>
+            <% if (bookings.length===0) { %>
+              <div class="glass-card text-center py-4 py-md-5">
+                <div class="fs-1 mb-2">🔎</div>
+                <h4 class="fw-bold">
+                  <%= lang==='km' ? 'រកមិនឃើញការកក់ទេ' : 'No Bookings Found' %>
+                </h4>
+                <p class="text-secondary small mb-3">
+                  <%= lang==='km' ? 'សូមពិនិត្យមើលលេខកូដ ឬលេខទូរស័ព្ទម្ដងទៀត។'
+                    : 'Please check your booking reference code or phone number and try again.' %>
+                </p>
+                <a href="/book?lang=<%= lang %>" class="btn-nail">
+                  <%= lang==='km' ? 'កក់សេវាកម្មថ្មី' : 'Book New Appointment' %>
+                </a>
+              </div>
+              <% } else { %>
+                <div class="d-flex flex-column gap-3">
+                  <% bookings.forEach(b=> { %>
+                    <div class="glass-card p-3 p-sm-4">
+                      <div
+                        class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                          <span class="text-secondary small">
+                            <%= lang==='km' ? 'លេខកូដ៖' : 'Ref:' %>
+                          </span>
+                          <strong class="fs-5 text-dark font-monospace">
+                            <%= b.bookingReference %>
+                          </strong>
+                          <button type="button" class="btn btn-sm btn-light border py-0 px-2 copy-ref-btn"
+                            data-ref="<%= b.bookingReference %>" title="Copy code">
+                            📋
+                          </button>
                         </div>
-                      <% } else if (b.status === 'rejected') { %>
-                        <span class="text-danger"><%= lang === 'km' ? 'ហាងមិនអាចទទួលម៉ោងនេះបានទេ។ សូមកក់ម៉ោងផ្សេង ឬទាក់ទងមកកាន់ហាង។' : 'The salon could not accept this slot. Please pick another time.' %></span>
-                      <% } else { %>
-                        <span class="text-muted"><%= b.status %></span>
-                      <% } %>
+                        <div>
+                          <span class="badge-status badge-<%= b.status %>">
+                            <%= b.status==='pending' ? (lang==='km' ? 'កំពុងរង់ចាំ (Pending)' : 'Pending' ) :
+                              b.status==='confirmed' ? (lang==='km' ? 'បានបញ្ជាក់ (Confirmed)' : 'Confirmed' ) :
+                              b.status==='rejected' ? (lang==='km' ? 'បានបដិសេធ (Rejected)' : 'Rejected' ) :
+                              b.status==='cancelled' ? (lang==='km' ? 'បានបោះបង់ (Cancelled)' : 'Cancelled' ) :
+                              (lang==='km' ? 'បានបញ្ចប់ (Completed)' : 'Completed' ) %>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="row g-3 small">
+                        <div class="col-12 col-sm-6">
+                          <span class="text-secondary">💅 <%= lang==='km' ? 'សេវាកម្មក្រចកដៃ៖' : 'Fingernail Service:'
+                              %></span><br>
+                          <strong class="fs-6">
+                            <%= lang==='km' ? (b.serviceKm || b.service) : b.service %>
+                          </strong>
+                          <div class="text-danger fw-bold">$<%= b.price %>
+                          </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <span class="text-secondary">📅 <%= lang==='km' ? 'ថ្ងៃនិងម៉ោងណាត់ជួប៖' : 'Appointment Time:'
+                              %></span><br>
+                          <strong class="fs-6">
+                            <%= b.date %>
+                          </strong><br>
+                          <span class="text-dark">⏰ <%= b.time %> - <%= b.endTime %> (<%= b.durationMinutes %>
+                                  <%= lang==='km' ? 'នាទី' : 'mins' %>)</span>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <span class="text-secondary">👤 <%= lang==='km' ? 'ឈ្មោះអតិថិជន៖' : 'Customer Name:' %>
+                              </span><br>
+                          <strong>
+                            <%= b.customerName %>
+                          </strong> (<%= b.phone %>)
+                        </div>
+                        <div class="col-12 col-sm-6">
+                          <span class="text-secondary">ℹ️ <%= lang==='km' ? 'ស្ថានភាព៖' : 'Notice:' %></span><br>
+                          <% if (b.status==='pending' ) { %>
+                            <span class="text-warning-emphasis">
+                              <%= lang==='km'
+                                ? 'ហាងកំពុងពិនិត្យសំណើរបស់អ្នក។ អ្នកនឹងទទួលបានការជូនដំណឹងនៅពេលហាងបានបញ្ជាក់។'
+                                : 'Your appointment is awaiting salon confirmation.' %>
+                            </span>
+                            <% } else if (b.status==='confirmed' ) { %>
+                              <span class="text-success">
+                                <%= lang==='km' ? 'ការកក់បានជោគជ័យ! សូមអញ្ជើញមកដល់មុនម៉ោង 5-10 នាទី។'
+                                  : 'Appointment confirmed! Please arrive 5-10 minutes early.' %>
+                              </span>
+                              <div class="mt-2">
+                                <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-3 rounded-pill"
+                                  style="min-height: 38px;">
+                                  <span>🗺️</span>
+                                  <span>
+                                    <%= lang==='km' ? 'មើលផ្លូវទៅហាង' : 'Get Directions' %>
+                                  </span>
+                                  <span class="small">↗</span>
+                                </a>
+                              </div>
+                              <% } else if (b.status==='rejected' ) { %>
+                                <span class="text-danger">
+                                  <%= lang==='km' ? 'ហាងមិនអាចទទួលម៉ោងនេះបានទេ។ សូមកក់ម៉ោងផ្សេង ឬទាក់ទងមកកាន់ហាង។'
+                                    : 'The salon could not accept this slot. Please pick another time.' %>
+                                </span>
+                                <% } else { %>
+                                  <span class="text-muted">
+                                    <%= b.status %>
+                                  </span>
+                                  <% } %>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                    <% }) %>
                 </div>
-              <% }) %>
-            </div>
-          <% } %>
-        <% } %>
+                <% if (typeof pagination !=='undefined' && pagination && pagination.totalPages> 1) { %>
+                  <nav class="salon-pagination-bar" aria-label="Booking History Pagination">
+                    <div class="salon-pagination-info">
+                      <%= lang==='km' ? `ទំព័រ ${pagination.page} នៃ ${pagination.totalPages} (សរុប
+                        ${pagination.total})` : `Page ${pagination.page} of ${pagination.totalPages}
+                        (${pagination.total} bookings)` %>
+                    </div>
+                    <div class="salon-pagination-controls">
+                      <a class="salon-page-btn <%= !pagination.hasPrev ? 'disabled' : '' %>"
+                        href="/status?query=<%= encodeURIComponent(query) %>&page=<%= Math.max(1, pagination.page - 1) %>&lang=<%= lang %>"
+                        data-page="<%= Math.max(1, pagination.page - 1) %>">
+                        ‹ <%= lang==='km' ? 'មុន' : 'Prev' %>
+                      </a>
+                      <% for (let p=1; p <=pagination.totalPages; p++) { %>
+                        <a class="salon-page-btn <%= p === pagination.page ? 'active' : '' %>"
+                          href="/status?query=<%= encodeURIComponent(query) %>&page=<%= p %>&lang=<%= lang %>"
+                          data-page="<%= p %>">
+                          <%= p %>
+                        </a>
+                        <% } %>
+                          <a class="salon-page-btn <%= !pagination.hasNext ? 'disabled' : '' %>"
+                            href="/status?query=<%= encodeURIComponent(query) %>&page=<%= Math.min(pagination.totalPages, pagination.page + 1) %>&lang=<%= lang %>"
+                            data-page="<%= Math.min(pagination.totalPages, pagination.page + 1) %>">
+                            <%= lang==='km' ? 'បន្ទាប់' : 'Next' %> ›
+                          </a>
+                    </div>
+                  </nav>
+                  <% } %>
+                    <% } %>
+                      <% } %>
+        </div>
       </div>
     </div>
   </main>
@@ -169,10 +271,15 @@
   <!-- Footer -->
   <footer>
     <div class="container text-center">
-      <p class="mb-1"><strong><%= salonName %></strong></p>
+      <p class="mb-1"><strong>
+          <%= salonName %>
+        </strong></p>
       <p class="small text-secondary mb-0">
-        © <%= new Date().getFullYear() %> <%= salonName %>. <%= lang === 'km' ? 'រក្សាសិទ្ធិគ្រប់យ៉ាង' : 'All rights reserved.' %>
-        • <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-secondary">📍 <%= lang === 'km' ? 'ទីតាំងហាង (Google Maps)' : 'Our Location (Google Maps)' %></a>
+        © <%= new Date().getFullYear() %>
+          <%= salonName %>. <%= lang==='km' ? 'រក្សាសិទ្ធិគ្រប់យ៉ាង' : 'All rights reserved.' %>
+              • <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+                class="text-decoration-none text-secondary">📍 <%= lang==='km' ? 'ទីតាំងហាង (Google Maps)'
+                  : 'Our Location (Google Maps)' %></a>
       </p>
     </div>
   </footer>
@@ -181,12 +288,17 @@
   <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
-        <div class="modal-header border-bottom pb-3" style="background: var(--bg-sand); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
+        <div class="modal-header border-bottom pb-3"
+          style="background: var(--bg-sand); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
           <div class="d-flex align-items-center gap-2">
             <span class="fs-4">👤</span>
             <div>
-              <h5 class="modal-title fw-bold h6 mb-0" id="profileModalLabel"><%= lang === 'km' ? 'ព័ត៌មានអតិថិជន & ហាង' : 'Customer Profile & Salon' %></h5>
-              <small class="text-muted"><%= salonName %></small>
+              <h5 class="modal-title fw-bold h6 mb-0" id="profileModalLabel">
+                <%= lang==='km' ? 'ព័ត៌មានអតិថិជន & ហាង' : 'Customer Profile & Salon' %>
+              </h5>
+              <small class="text-muted">
+                <%= salonName %>
+              </small>
             </div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -194,49 +306,84 @@
         <div class="modal-body p-3 p-sm-4">
           <div class="glass-card-subtle mb-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="fw-bold small text-dark">📋 <%= lang === 'km' ? 'ព័ត៌មានដែលបានរក្សាទុក' : 'Saved Customer Info' %></span>
-              <span class="badge bg-light text-secondary border small"><%= lang === 'km' ? 'ស្វ័យប្រវត្តិ' : 'Auto-Saved' %></span>
+              <span class="fw-bold small text-dark">📋 <%= lang==='km' ? 'ព័ត៌មានដែលបានរក្សាទុក' : 'Saved Customer Info'
+                  %></span>
+              <span class="badge bg-light text-secondary border small">
+                <%= lang==='km' ? 'ស្វ័យប្រវត្តិ' : 'Auto-Saved' %>
+              </span>
             </div>
             <div id="profileSavedDetails">
               <p class="small text-muted mb-0" id="profileNoSavedInfo">
-                <%= lang === 'km' ? 'ព័ត៌មានឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នកនឹងត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅពេលកក់លើកដំបូង។' : 'Your name and phone number will be remembered here after your first booking.' %>
+                <%= lang==='km'
+                  ? 'ព័ត៌មានឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នកនឹងត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅពេលកក់លើកដំបូង។'
+                  : 'Your name and phone number will be remembered here after your first booking.' %>
               </p>
               <div id="profileSavedContent" class="d-none">
-                <div class="small"><strong><%= lang === 'km' ? 'ឈ្មោះ៖' : 'Name:' %></strong> <span id="profNameDisplay">-</span></div>
-                <div class="small"><strong><%= lang === 'km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %></strong> <span id="profPhoneDisplay">-</span></div>
+                <div class="small"><strong>
+                    <%= lang==='km' ? 'ឈ្មោះ៖' : 'Name:' %>
+                  </strong> <span id="profNameDisplay">-</span></div>
+                <div class="small"><strong>
+                    <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
+                  </strong> <span id="profPhoneDisplay">-</span></div>
               </div>
             </div>
           </div>
 
           <div class="d-flex flex-column gap-2 mb-3">
-            <a href="/status?lang=<%= lang %>" class="btn btn-outline-dark d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="/status?lang=<%= lang %>"
+              class="btn btn-outline-dark d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>🔍</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'មើលប្រវត្តិនិងស្ថានភាពការកក់' : 'View My Appointments' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'មើលប្រវត្តិនិងស្ថានភាពការកក់' : 'View My Appointments' %>
+                </span>
               </span>
               <span>→</span>
             </a>
-            <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+              class="btn btn-outline-danger d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>🗺️</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %>
+                </span>
               </span>
               <span>↗</span>
             </a>
-            <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer"
+              class="btn btn-outline-primary d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>✈️</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'ជំនួយការកក់ Telegram Bot' : 'Telegram Booking Bot' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'ជំនួយការកក់ Telegram Bot' : 'Telegram Booking Bot' %>
+                </span>
               </span>
               <span>↗</span>
             </a>
           </div>
 
           <div class="pt-2 border-top small text-secondary">
-            <div>⏰ <strong><%= lang === 'km' ? 'ម៉ោងបើកហាង៖' : 'Hours:' %></strong> <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang === 'km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun' %>)</div>
-            <% if (settings.salonPhone) { %>
-              <div class="mt-1">📞 <strong><%= lang === 'km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %></strong> <a href="tel:<%= settings.salonPhone %>" class="text-decoration-none text-dark"><%= settings.salonPhone %></a></div>
-            <% } %>
+            <div>⏰ <strong>
+                <%= lang==='km' ? 'ម៉ោងបើកហាង៖' : 'Hours:' %>
+              </strong>
+              <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang==='km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun'
+                    %>)
+            </div>
+            <% const footerPhones = (settings.salonPhones && settings.salonPhones.length) ? settings.salonPhones : (settings.salonPhone ? [settings.salonPhone] : []); %>
+            <% if (footerPhones.length) { %>
+              <div class="mt-1">📞 <strong>
+                  <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
+                </strong>
+                <% footerPhones.forEach(function(phone, idx) { %>
+                  <a href="tel:<%= phone.replace(/\s+/g, '') %>" class="text-decoration-none text-dark">
+                    <%= phone %>
+                  </a><% if (idx < footerPhones.length - 1) { %> / <% } %>
+                <% }); %>
+              </div>
+              <% } %>
           </div>
         </div>
       </div>
@@ -247,69 +394,237 @@
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="/?lang=<%= lang %>" class="bottom-nav-item">
       <span class="bottom-nav-icon">🏠</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'ទំព័រដើម' : 'Home' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'ទំព័រដើម' : 'Home' %>
+      </span>
     </a>
     <a href="/services?lang=<%= lang %>" class="bottom-nav-item">
       <span class="bottom-nav-icon">💅</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'សេវាកម្ម' : 'Services' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'សេវាកម្ម' : 'Services' %>
+      </span>
     </a>
     <a href="/book?lang=<%= lang %>" class="bottom-nav-item book-highlight">
       <span class="bottom-nav-icon-wrap">📅</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'កក់ណាត់' : 'Book' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'កក់ណាត់' : 'Book' %>
+      </span>
     </a>
     <a href="/status?lang=<%= lang %>" class="bottom-nav-item active">
       <span class="bottom-nav-icon">🔍</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'ការកក់' : 'Bookings' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'ការកក់' : 'Bookings' %>
+      </span>
     </a>
     <a href="#" class="bottom-nav-item" data-bs-toggle="modal" data-bs-target="#profileModal">
       <span class="bottom-nav-icon">👤</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'គណនី' : 'Profile' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'គណនី' : 'Profile' %>
+      </span>
     </a>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script>
-    // Copy reference code button
-    document.querySelectorAll('.copy-ref-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const ref = this.getAttribute('data-ref');
-        if (ref && navigator.clipboard) {
-          navigator.clipboard.writeText(ref).then(() => {
-            const originalText = this.innerText;
-            this.innerText = '✓';
-            setTimeout(() => { this.innerText = originalText; }, 1500);
+          (function () {
+            const lang = '<%= lang %>';
+            const isKm = lang === 'km';
+            const resultsEl = document.getElementById('statusResultsContainer');
+            const searchForm = document.getElementById('statusSearchForm');
+            const queryInput = document.getElementById('statusQueryInput');
+            let activeController = null;
+
+            function esc(str) {
+              return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+            }
+
+            function statusLabel(s) {
+              if (s === 'pending') return isKm ? 'កំពុងរង់ចាំ (Pending)' : 'Pending';
+              if (s === 'confirmed') return isKm ? 'បានបញ្ជាក់ (Confirmed)' : 'Confirmed';
+              if (s === 'rejected') return isKm ? 'បានបដិសេធ (Rejected)' : 'Rejected';
+              if (s === 'cancelled') return isKm ? 'បានបោះបង់ (Cancelled)' : 'Cancelled';
+              return isKm ? 'បានបញ្ចប់ (Completed)' : 'Completed';
+            }
+
+            function noticeHtml(status) {
+              if (status === 'pending') {
+                return `<span class="text-warning-emphasis">${isKm ? 'ហាងកំពុងពិនិត្យសំណើរបស់អ្នក។ អ្នកនឹងទទួលបានការជូនដំណឹងនៅពេលហាងបានបញ្ជាក់។' : 'Your appointment is awaiting salon confirmation.'}</span>`;
+              }
+              if (status === 'confirmed') {
+                return `<span class="text-success">${isKm ? 'ការកក់បានជោគជ័យ! សូមអញ្ជើញមកដល់មុនម៉ោង 5-10 នាទី។' : 'Appointment confirmed! Please arrive 5-10 minutes early.'}</span>
+            <div class="mt-2"><a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-1 px-3 rounded-pill" style="min-height: 38px;"><span>🗺️</span><span>${isKm ? 'មើលផ្លូវទៅហាង' : 'Get Directions'}</span><span class="small">↗</span></a></div>`;
+              }
+              if (status === 'rejected') {
+                return `<span class="text-danger">${isKm ? 'ហាងមិនអាចទទួលម៉ោងនេះបានទេ។ សូមកក់ម៉ោងផ្សេង ឬទាក់ទងមកកាន់ហាង។' : 'The salon could not accept this slot. Please pick another time.'}</span>`;
+              }
+              return `<span class="text-muted">${esc(status)}</span>`;
+            }
+
+            function renderStatusResults(data) {
+              if (!resultsEl) return;
+              if (!data.searched) { resultsEl.innerHTML = ''; return; }
+              const bookings = data.bookings || [];
+              if (bookings.length === 0) {
+                resultsEl.innerHTML = `
+            <div class="glass-card text-center py-4 py-md-5">
+              <div class="fs-1 mb-2">🔎</div>
+              <h4 class="fw-bold">${isKm ? 'រកមិនឃើញការកក់ទេ' : 'No Bookings Found'}</h4>
+              <p class="text-secondary small mb-3">${isKm ? 'សូមពិនិត្យមើលលេខកូដ ឬលេខទូរស័ព្ទម្ដងទៀត។' : 'Please check your booking reference code or phone number and try again.'}</p>
+              <a href="/book?lang=${lang}" class="btn-nail">${isKm ? 'កក់សេវាកម្មថ្មី' : 'Book New Appointment'}</a>
+            </div>`;
+                return;
+              }
+              const cards = bookings.map(b => `
+          <div class="glass-card p-3 p-sm-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="text-secondary small">${isKm ? 'លេខកូដ៖' : 'Ref:'}</span>
+                <strong class="fs-5 text-dark font-monospace">${esc(b.bookingReference)}</strong>
+                <button type="button" class="btn btn-sm btn-light border py-0 px-2 copy-ref-btn" data-ref="${esc(b.bookingReference)}" title="Copy code">📋</button>
+              </div>
+              <div><span class="badge-status badge-${esc(b.status)}">${esc(statusLabel(b.status))}</span></div>
+            </div>
+            <div class="row g-3 small">
+              <div class="col-12 col-sm-6">
+                <span class="text-secondary">💅 ${isKm ? 'សេវាកម្មក្រចកដៃ៖' : 'Fingernail Service:'}</span><br>
+                <strong class="fs-6">${esc(isKm ? (b.serviceKm || b.service) : b.service)}</strong>
+                <div class="text-danger fw-bold">$${esc(b.price)}</div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <span class="text-secondary">📅 ${isKm ? 'ថ្ងៃនិងម៉ោងណាត់ជួប៖' : 'Appointment Time:'}</span><br>
+                <strong class="fs-6">${esc(b.date)}</strong><br>
+                <span class="text-dark">⏰ ${esc(b.time)} - ${esc(b.endTime)} (${esc(b.durationMinutes)} ${isKm ? 'នាទី' : 'mins'})</span>
+              </div>
+              <div class="col-12 col-sm-6">
+                <span class="text-secondary">👤 ${isKm ? 'ឈ្មោះអតិថិជន៖' : 'Customer Name:'}</span><br>
+                <strong>${esc(b.customerName)}</strong> (${esc(b.phone)})
+              </div>
+              <div class="col-12 col-sm-6">
+                <span class="text-secondary">ℹ️ ${isKm ? 'ស្ថានភាព៖' : 'Notice:'}</span><br>
+                ${noticeHtml(b.status)}
+              </div>
+            </div>
+          </div>`).join('');
+
+              const p = data.pagination || { page: 1, totalPages: 1, total: bookings.length, hasPrev: false, hasNext: false };
+              let pagHtml = '';
+              if (p.totalPages > 1) {
+                let pages = '';
+                for (let i = 1; i <= p.totalPages; i++) {
+                  pages += `<a class="salon-page-btn ${i === p.page ? 'active' : ''}" href="/status?query=${encodeURIComponent(data.query)}&page=${i}&lang=${lang}" data-page="${i}">${i}</a>`;
+                }
+                pagHtml = `
+            <nav class="salon-pagination-bar" aria-label="Booking History Pagination">
+              <div class="salon-pagination-info">${isKm ? `ទំព័រ ${p.page} នៃ ${p.totalPages} (សរុប ${p.total})` : `Page ${p.page} of ${p.totalPages} (${p.total} bookings)`}</div>
+              <div class="salon-pagination-controls">
+                <a class="salon-page-btn ${!p.hasPrev ? 'disabled' : ''}" href="/status?query=${encodeURIComponent(data.query)}&page=${Math.max(1, p.page - 1)}&lang=${lang}" data-page="${Math.max(1, p.page - 1)}">‹ ${isKm ? 'មុន' : 'Prev'}</a>
+                ${pages}
+                <a class="salon-page-btn ${!p.hasNext ? 'disabled' : ''}" href="/status?query=${encodeURIComponent(data.query)}&page=${Math.min(p.totalPages, p.page + 1)}&lang=${lang}" data-page="${Math.min(p.totalPages, p.page + 1)}">${isKm ? 'បន្ទាប់' : 'Next'} ›</a>
+              </div>
+            </nav>`;
+              }
+              resultsEl.innerHTML = `<div class="d-flex flex-column gap-3">${cards}</div>${pagHtml}`;
+            }
+
+            async function loadStatus(query, page, pushHistory = true) {
+              if (!query) return;
+              if (activeController) activeController.abort();
+              activeController = new AbortController();
+              if (resultsEl) resultsEl.style.opacity = '0.6';
+              try {
+                const res = await fetch(`/api/status?query=${encodeURIComponent(query)}&page=${page}&lang=${lang}`, { signal: activeController.signal });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (data.success) {
+                  renderStatusResults(data);
+                  if (pushHistory) {
+                    history.pushState({ query, page: data.pagination.page }, '', `/status?query=${encodeURIComponent(query)}&page=${data.pagination.page}&lang=${lang}`);
+                  }
+                }
+              } catch (err) {
+                if (err.name !== 'AbortError') console.error('Status lookup fetch error:', err);
+              } finally {
+                if (resultsEl) resultsEl.style.opacity = '1';
+              }
+            }
+
+            // Delegated copy reference code button & pagination links
+            if (resultsEl) {
+              resultsEl.addEventListener('click', function (e) {
+                const copyBtn = e.target.closest('.copy-ref-btn');
+                if (copyBtn) {
+                  const ref = copyBtn.getAttribute('data-ref');
+                  if (ref && navigator.clipboard) {
+                    navigator.clipboard.writeText(ref).then(() => {
+                      const orig = copyBtn.innerText;
+                      copyBtn.innerText = '✓';
+                      setTimeout(() => { copyBtn.innerText = orig; }, 1500);
+                    });
+                  }
+                  return;
+                }
+                const pageLink = e.target.closest('a[data-page]');
+                if (pageLink && !pageLink.classList.contains('disabled')) {
+                  e.preventDefault();
+                  const q = (queryInput?.value || '').trim();
+                  const p = parseInt(pageLink.getAttribute('data-page'), 10) || 1;
+                  loadStatus(q, p, true);
+                }
+              });
+            }
+
+            if (searchForm) {
+              searchForm.addEventListener('submit', function (e) {
+                const q = (queryInput?.value || '').trim();
+                if (!q) return;
+                e.preventDefault();
+                loadStatus(q, 1, true);
+              });
+            }
+
+            window.addEventListener('popstate', function (e) {
+              const sp = new URLSearchParams(window.location.search);
+              const q = (e.state && e.state.query) || sp.get('query') || '';
+              const p = (e.state && e.state.page) || parseInt(sp.get('page'), 10) || 1;
+              if (queryInput) queryInput.value = q;
+              if (q) loadStatus(q, p, false);
+              else if (resultsEl) resultsEl.innerHTML = '';
+            });
+        })();
+
+      // Mobile Drawer Toggle
+      (function () {
+        const toggleBtn = document.getElementById('salonMenuToggle');
+        const drawer = document.getElementById('salonMobileDrawer');
+        if (toggleBtn && drawer) {
+          toggleBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const isOpen = drawer.classList.toggle('show');
+            toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            toggleBtn.innerHTML = isOpen ? '✕' : '☰';
+          });
+          document.addEventListener('click', function (e) {
+            if (!drawer.contains(e.target) && !toggleBtn.contains(e.target) && drawer.classList.contains('show')) {
+              drawer.classList.remove('show');
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              toggleBtn.innerHTML = '☰';
+            }
+          });
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && drawer.classList.contains('show')) {
+              drawer.classList.remove('show');
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              toggleBtn.innerHTML = '☰';
+            }
           });
         }
-      });
-    });
-
-    // Mobile Drawer Toggle
-    (function() {
-      const toggleBtn = document.getElementById('salonMenuToggle');
-      const drawer = document.getElementById('salonMobileDrawer');
-      if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', function(e) {
-          e.stopPropagation();
-          const isOpen = drawer.classList.toggle('show');
-          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          toggleBtn.innerHTML = isOpen ? '✕' : '☰';
-        });
-        document.addEventListener('click', function(e) {
-          if (!drawer.contains(e.target) && !toggleBtn.contains(e.target) && drawer.classList.contains('show')) {
-            drawer.classList.remove('show');
-            toggleBtn.setAttribute('aria-expanded', 'false');
-            toggleBtn.innerHTML = '☰';
-          }
-        });
-        document.addEventListener('keydown', function(e) {
-          if (e.key === 'Escape' && drawer.classList.contains('show')) {
-            drawer.classList.remove('show');
-            toggleBtn.setAttribute('aria-expanded', 'false');
-            toggleBtn.innerHTML = '☰';
-          }
-        });
-      }
-    })();
+      })();
   </script>
 </body>
+
 </html>
