@@ -12,6 +12,8 @@
    - All 7 Admin modals (`#addServiceModal`, `#editServiceModal`, `#addGroupModal`, `#editGroupModal`, `#rescheduleModal`, `#moveGroupModal`, `#deleteBookingModal`) place `<form>` directly inside `.modal-content`, wrapping `.modal-header`, `.modal-body`, and `.modal-footer`.
    - Bootstrap 5's `.modal-dialog-scrollable .modal-content` sets `max-height: 100%; overflow: hidden; display: flex; flex-direction: column;`, expecting `.modal-body` to be a direct flex child. Because `<form>` was a block element without flex-column sizing (`min-height: 0; overflow: hidden;`), `.modal-body` could not shrink or scroll vertically, and `.modal-content`'s `overflow: hidden` clipped long forms and bottom `.modal-footer` buttons on mobile screens.
    - `#moveGroupModal` and `#profileModal` (on customer pages) also lacked `modal-dialog-scrollable`, and Bootstrap's default `100vh` modal height could extend behind mobile browser toolbars instead of respecting `100dvh`.
+   - Five Admin modals (`#addServiceModal`, `#editServiceModal`, `#addGroupModal`, `#editGroupModal`, `#rescheduleModal`) combined `.modal-body` and `.row g-3` on the same element (`<div class="modal-body row g-3">`), causing negative horizontal margins and `flex-wrap` scroll height bugs inside `.modal-body`.
+   - `#profileModal` in `views/book.ejs` had a duplicate `<div class="modal-dialog modal-dialog-centered">` wrapper.
 2. **Dual `overflow-x: hidden` on `html` and `body` (`public/styles.css`):**
    - Having `overflow-x: hidden` alone on both `html` and `body` creates dual scroll containers on mobile browsers, interferes with `position: sticky` (`.salon-nav`), and can lock vertical touch scrolling.
 3. **Unscrollable Mobile Navigation Drawer (`public/styles.css`):**

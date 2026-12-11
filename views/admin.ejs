@@ -229,7 +229,7 @@
     <% if (typeof alertMessage !=='undefined' && alertMessage) { %>
       <div class="alert alert-<%= alertType || 'info' %> alert-dismissible fade show" role="alert">
         <%= alertMessage %>
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
       <% } %>
 
@@ -1182,9 +1182,10 @@
           <input type="hidden" name="uploadedImageUrl" id="addUploadedImageUrl">
           <div class="modal-header">
             <h5 class="modal-title fw-bold">💅 Add New Fingernail Service</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body row g-3">
+          <div class="modal-body">
+            <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label small fw-bold">Service Name (English)</label>
               <input type="text" name="name" class="form-control" placeholder="e.g. Chrome Nail Art Design" required>
@@ -1263,6 +1264,7 @@
               </div>
             </div>
             <!-- ===== END DUAL IMAGE INPUT ===== -->
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -1282,9 +1284,10 @@
           <input type="hidden" name="uploadedImageUrl" id="editUploadedImageUrl">
           <div class="modal-header">
             <h5 class="modal-title fw-bold">✏️ Edit Fingernail Service</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body row g-3">
+          <div class="modal-body">
+            <div class="row g-3">
             <div class="col-md-6">
               <label class="form-label small fw-bold">Service Name (English)</label>
               <input type="text" id="editServiceName" name="name" class="form-control" required>
@@ -1369,6 +1372,7 @@
               </div>
             </div>
             <!-- ===== END DUAL IMAGE INPUT ===== -->
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -1386,9 +1390,10 @@
         <form method="post" action="/admin/service-groups">
           <div class="modal-header">
             <h5 class="modal-title fw-bold">📁 Create Fingernail Service Group</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body row g-3">
+          <div class="modal-body">
+            <div class="row g-3">
             <div class="col-md-7">
               <label class="form-label small fw-bold">Group Name (English)</label>
               <input type="text" name="name" class="form-control" placeholder="e.g. Gel Polish" required>
@@ -1409,6 +1414,7 @@
               <label class="form-label small fw-bold">Description (Khmer / ខ្មែរ)</label>
               <textarea name="descriptionKm" class="form-control" rows="2" placeholder="ព័ត៌មានលម្អិតពីផ្នែកសេវាកម្មនេះជាភាសាខ្មែរ..."></textarea>
             </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -1426,9 +1432,10 @@
         <form id="editGroupForm" method="post" action="">
           <div class="modal-header">
             <h5 class="modal-title fw-bold">✏️ Edit Fingernail Service Group</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body row g-3">
+          <div class="modal-body">
+            <div class="row g-3">
             <div class="col-md-7">
               <label class="form-label small fw-bold">Group Name (English)</label>
               <input type="text" id="editGroupName" name="name" class="form-control" required>
@@ -1449,6 +1456,7 @@
               <label class="form-label small fw-bold">Description (Khmer / ខ្មែរ)</label>
               <textarea id="editGroupDescKm" name="descriptionKm" class="form-control" rows="2"></textarea>
             </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -1466,9 +1474,10 @@
         <form id="rescheduleForm" method="post" action="">
           <div class="modal-header">
             <h5 class="modal-title fw-bold">🗓️ Reschedule Appointment</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body row g-3">
+          <div class="modal-body">
+            <div class="row g-3">
             <div class="col-12">
               <div class="alert alert-light border small mb-0">
                 Rescheduling for: <strong id="rescheduleCustomer"></strong> (<span id="rescheduleRef"
@@ -1487,6 +1496,7 @@
               <label class="form-label small fw-bold">Reason / Admin Note (Optional)</label>
               <input type="text" name="adminNotes" class="form-control" placeholder="Client requested time change...">
             </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -1504,7 +1514,7 @@
         <form id="moveGroupForm" method="post" action="">
           <div class="modal-header">
             <h5 class="modal-title fw-bold">📁 Move Service to Group</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
             <div class="small text-muted mb-2">Service: <strong id="moveGroupServiceName" class="text-dark"></strong></div>
@@ -1531,7 +1541,7 @@
         <form id="deleteBookingForm" method="post" action="">
           <div class="modal-header bg-danger text-white">
             <h5 class="modal-title fw-bold">⚠️ Confirm Booking Deletion</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
             <p class="text-dark mb-2">Are you sure you want to permanently delete this customer appointment?</p>
@@ -2394,6 +2404,15 @@
             adminDrawer.classList.remove('show');
             adminToggleBtn.setAttribute('aria-expanded', 'false');
             adminToggleBtn.innerHTML = '☰';
+          }
+        });
+
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && adminDrawer.classList.contains('show')) {
+            adminDrawer.classList.remove('show');
+            adminToggleBtn.setAttribute('aria-expanded', 'false');
+            adminToggleBtn.innerHTML = '☰';
+            adminToggleBtn.focus();
           }
         });
 
