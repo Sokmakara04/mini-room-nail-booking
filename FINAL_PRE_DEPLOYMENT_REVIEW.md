@@ -109,8 +109,10 @@
 - **Critical (Pre-Production):**
   1. `service_groups` table does not yet exist in live Supabase (`404`); run `supabase/migration-service-groups.sql` then `supabase/migration-performance-indexes.sql` in order after approval.
   2. Production `ADMIN_USERNAME` and strong `ADMIN_PASSWORD` (`>= 8` chars) must be set in Vercel Environment Variables before deploying, otherwise `/admin` will return `401` by design.
+- **Resolved Locally (Pending Commit/Push to `preview/final-review`):**
+  1. **Mobile Vertical Scrolling Fix (`MOBILE_SCROLL_FIX_REPORT.md`):** Fixed Bootstrap 5 `<form>`-wrapped `.modal-dialog-scrollable` clipping in all 7 Admin modals + `#profileModal`, added `max-height: calc(100dvh - 68px); overflow-y: auto` to `.salon-mobile-drawer`, added `overflow-x: clip` progressive enhancement on `html`/`body`, and removed mobile nested scroll traps on `.service-radio-grid` and `#calBookingsList`. Verified `36/36 PASS` after edits.
 - **Important Warnings:**
-  1. Real-browser visual inspection (`1440px`, `1366px`, `768px`, `390px`) could not run locally due to Chrome DevTools unavailability (`DevToolsActivePort` `ENOENT`) and must be verified on Vercel Preview.
+  1. Real-browser visual and touch-scroll inspection (`1440px`, `1366px`, `768px`, `430px`, `390px`, `375px`, `360px`) could not run locally (`playwright: NOT_INSTALLED`, Chrome DevTools `DevToolsActivePort` `ENOENT`) and must be verified on Vercel Preview.
   2. Vercel Preview deployments will share whichever `SUPABASE_*` env vars are configured in Vercel Preview settings — do not run mutating tests on Preview if it points to the production database.
 
 ---
