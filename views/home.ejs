@@ -4,11 +4,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title><%= salonName %> | <%= lang === 'km' ? 'ស្ទូឌីយោថែរក្សាក្រចកដៃកម្រិតខ្ពស់' : 'Premier Fingernail Studio & Art' %></title>
+  <title>
+    <%= salonName %> | <%= lang==='km' ? 'ស្ទូឌីយោថែរក្សាក្រចកដៃកម្រិតខ្ពស់' : 'Premier Fingernail Studio & Art' %>
+  </title>
   <link rel="icon" type="image/png" href="/images/favicon.png">
   <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=<%= typeof assetVersion !== 'undefined' ? assetVersion : '1' %>">
 </head>
 
 <body class="has-bottom-nav">
@@ -17,7 +25,9 @@
     <div class="container d-flex align-items-center justify-content-between position-relative">
       <a class="salon-brand" href="/?lang=<%= lang %>">
         <span class="brand-logo-icon">💅</span>
-        <span><%= salonName %></span>
+        <span>
+          <%= salonName %>
+        </span>
       </a>
 
       <div class="d-flex align-items-center gap-2 gap-md-3">
@@ -42,7 +52,8 @@
         </a>
 
         <!-- Mobile Menu Toggle Button -->
-        <button class="salon-menu-toggle" id="salonMenuToggle" type="button" aria-label="<%= lang==='km' ? 'បើកបញ្ជីម៉ឺនុយ' : 'Toggle navigation' %>" aria-expanded="false">
+        <button class="salon-menu-toggle" id="salonMenuToggle" type="button"
+          aria-label="<%= lang==='km' ? 'បើកបញ្ជីម៉ឺនុយ' : 'Toggle navigation' %>" aria-expanded="false">
           ☰
         </button>
       </div>
@@ -79,25 +90,36 @@
   <div class="bg-white border-bottom py-2">
     <div class="container">
       <div class="quick-action-bar">
-        <a href="/book?lang=<%= lang %>" class="quick-action-chip" style="background: var(--primary-subtle); border-color: var(--primary-border); color: var(--primary);">
+        <a href="/book?lang=<%= lang %>" class="quick-action-chip"
+          style="background: var(--primary-subtle); border-color: var(--primary-border); color: var(--primary);">
           <span>📅</span>
-          <span><%= lang === 'km' ? 'កក់ណាត់ជួប' : 'Book Appointment' %></span>
+          <span>
+            <%= lang==='km' ? 'កក់ណាត់ជួប' : 'Book Appointment' %>
+          </span>
         </a>
         <a href="/services?lang=<%= lang %>" class="quick-action-chip">
           <span>💅</span>
-          <span><%= lang === 'km' ? 'តារាងសេវាកម្ម' : 'Nail Menu' %></span>
+          <span>
+            <%= lang==='km' ? 'តារាងសេវាកម្ម' : 'Nail Menu' %>
+          </span>
         </a>
         <a href="#location" class="quick-action-chip">
           <span>🗺️</span>
-          <span><%= lang === 'km' ? 'មើលផ្លូវទៅហាង' : 'Directions' %></span>
+          <span>
+            <%= lang==='km' ? 'មើលផ្លូវទៅហាង' : 'Directions' %>
+          </span>
         </a>
         <a href="/status?lang=<%= lang %>" class="quick-action-chip">
           <span>🔍</span>
-          <span><%= lang === 'km' ? 'ពិនិត្យការកក់' : 'My Bookings' %></span>
+          <span>
+            <%= lang==='km' ? 'ពិនិត្យការកក់' : 'My Bookings' %>
+          </span>
         </a>
         <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer" class="quick-action-chip">
           <span>✈️</span>
-          <span><%= lang === 'km' ? 'Telegram Bot' : 'Telegram Bot' %></span>
+          <span>
+            <%= lang==='km' ? 'Telegram Bot' : 'Telegram Bot' %>
+          </span>
         </a>
       </div>
     </div>
@@ -114,18 +136,18 @@
           <h1 class="hero-title">
             <% if (lang==='km' ) { %>
               សម្រស់និងភាពទាក់ទាញ<br><em>ចាប់ផ្តើមពីចុងម្រាមដៃ</em>
-            <% } else { %>
-              Elevate your style with<br><em>masterful nail artistry.</em>
-            <% } %>
+              <% } else { %>
+                Elevate your style with<br><em>masterful nail artistry.</em>
+                <% } %>
           </h1>
           <p class="hero-lead">
             <% if (lang==='km' ) { %>
               សូមស្វាគមន៍មកកាន់ស្ទូឌីយោក្រចកដៃទំនើប។ យើងខ្ញុំផ្ដល់ជូននូវការកាត់តម្រឹម សម្អាត លាបជែល
               និងគូរម៉ូដសិល្បៈក្រចកដៃយ៉ាងផ្ចិតផ្ចង់បំផុត។
-            <% } else { %>
-              Indulge in tailored fingernail treatments, precision manicures, chip-free gel coatings, and bespoke nail
-              art crafted by certified artists.
-            <% } %>
+              <% } else { %>
+                Indulge in tailored fingernail treatments, precision manicures, chip-free gel coatings, and bespoke nail
+                art crafted by certified artists.
+                <% } %>
           </p>
           <div class="d-flex flex-wrap gap-2 gap-sm-3 mb-4">
             <a class="btn-nail btn-nail-lg" href="/book?lang=<%= lang %>">
@@ -139,22 +161,29 @@
           <div class="text-secondary small d-flex flex-wrap gap-3 gap-sm-4 pt-1">
             <div class="d-flex align-items-center gap-1">
               <span>⏰</span>
-              <span><%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang==='km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun' %>)</span>
+              <span>
+                <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang==='km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun'
+                      %>)
+              </span>
             </div>
-            <% if (settings.salonPhone) { %>
-              <div class="d-flex align-items-center gap-1">
+            <% const heroPhones = (settings.salonPhones && settings.salonPhones.length) ? settings.salonPhones : (settings.salonPhone ? [settings.salonPhone] : []); %>
+            <% if (heroPhones.length) { %>
+              <div class="d-flex align-items-center flex-wrap gap-1">
                 <span>📞</span>
-                <a href="tel:<%= settings.salonPhone %>" class="text-decoration-none text-secondary">
-                  <%= settings.salonPhone %>
-                </a>
+                <% heroPhones.forEach(function(phone, idx) { %>
+                  <a href="tel:<%= phone.replace(/\s+/g, '') %>" class="text-decoration-none text-secondary">
+                    <%= phone %>
+                  </a><% if (idx < heroPhones.length - 1) { %><span class="text-secondary">/</span><% } %>
+                <% }); %>
               </div>
-            <% } %>
-            <div class="d-flex align-items-center gap-1">
-              <span>✈️</span>
-              <a href="https://t.me/miniroom11" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-secondary">
-                @miniroom11
-              </a>
-            </div>
+              <% } %>
+                <div class="d-flex align-items-center gap-1">
+                  <span>✈️</span>
+                  <a href="https://t.me/miniroom11" target="_blank" rel="noopener noreferrer"
+                    class="text-decoration-none text-secondary">
+                    @miniroom11
+                  </a>
+                </div>
           </div>
         </div>
 
@@ -162,9 +191,10 @@
           <div class="glass-card text-center p-3 p-sm-4">
             <div class="mb-3 position-relative rounded-4 overflow-hidden" style="max-height: 240px;">
               <img src="https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=700&q=80"
-                alt="Nail Art Studio" class="img-fluid w-100"
+                alt="Nail Art Studio" class="img-fluid w-100" fetchpriority="high" decoding="async"
                 style="height: 220px; object-fit: cover;">
-              <div class="position-absolute bottom-0 start-0 end-0 p-2 text-white text-center small fw-bold" style="background: linear-gradient(0deg, rgba(35,24,29,0.85) 0%, transparent 100%);">
+              <div class="position-absolute bottom-0 start-0 end-0 p-2 text-white text-center small fw-bold"
+                style="background: linear-gradient(0deg, rgba(35,24,29,0.85) 0%, transparent 100%);">
                 <%= salonName %> Studio
               </div>
             </div>
@@ -180,7 +210,8 @@
               <input type="text" name="query" class="form-control"
                 placeholder="<%= lang === 'km' ? 'ឧទាហរណ៍៖ NL-XXXXXX ឬលេខទូរស័ព្ទ' : 'e.g. NL-XXXXXX or Phone' %>"
                 required>
-              <button type="submit" class="btn btn-dark text-nowrap px-4 py-2" style="min-height: 48px; border-radius: var(--radius-pill); font-weight: 700;">
+              <button type="submit" class="btn btn-dark text-nowrap px-4 py-2"
+                style="min-height: 48px; border-radius: var(--radius-pill); font-weight: 700;">
                 <%= lang==='km' ? 'ស្វែងរក' : 'Lookup' %>
               </button>
             </form>
@@ -202,7 +233,8 @@
             <%= lang==='km' ? 'សេវាកម្មថែទាំនិងរចនាក្រចកដៃ' : 'Signature Fingernail Treatments' %>
           </h2>
         </div>
-        <a href="/services?lang=<%= lang %>" class="btn btn-outline-dark btn-sm rounded-pill px-3 py-2" style="min-height: 40px; display: inline-flex; align-items: center; font-weight: 700;">
+        <a href="/services?lang=<%= lang %>" class="btn btn-outline-dark btn-sm rounded-pill px-3 py-2"
+          style="min-height: 40px; display: inline-flex; align-items: center; font-weight: 700;">
           <%= lang==='km' ? 'មើលទាំងអស់ →' : 'View All →' %>
         </a>
       </div>
@@ -214,8 +246,8 @@
               <div class="service-img-wrap">
                 <img
                   src="<%= s.imageUrl || 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=600&q=80' %>"
-                  alt="<%= s.name %>" loading="lazy">
-                <span class="service-price-badge">$<%= s.price %></span>
+                alt="<%= s.name %>" loading="lazy" decoding="async">
+                  <span class="service-price-badge">$<%= s.price %></span>
               </div>
               <div class="service-body">
                 <h3 class="service-title">
@@ -234,7 +266,7 @@
               </div>
             </div>
           </div>
-        <% }) %>
+          <% }) %>
       </div>
     </div>
   </section>
@@ -300,27 +332,32 @@
         <div class="row align-items-center g-4">
           <div class="col-lg-7">
             <span class="hero-eyebrow text-uppercase">
-              📍 <%= lang === 'km' ? 'ទីតាំងហាង' : 'OUR LOCATION' %>
+              📍 <%= lang==='km' ? 'ទីតាំងហាង' : 'OUR LOCATION' %>
             </span>
             <h2 class="fw-bold mt-2 mb-3 h3" style="color: var(--plum);">
-              <%= lang === 'km' ? 'ទីតាំងហាង និងផ្លូវធ្វើដំណើរ' : 'Our Studio Location' %>
+              <%= lang==='km' ? 'ទីតាំងហាង និងផ្លូវធ្វើដំណើរ' : 'Our Studio Location' %>
             </h2>
             <p class="text-secondary mb-4" style="line-height: 1.7;">
-              <% if (lang === 'km') { %>
-                សូមស្វាគមន៍មកកាន់ <strong><%= salonName %></strong>! បងអាចស្វែងរកទីតាំង និងមើលផ្លូវធ្វើដំណើរមកកាន់ហាងយើងខ្ញុំយ៉ាងងាយស្រួលនៅលើ Google Maps ដោយចុចប៊ូតុងខាងក្រោម។
-              <% } else { %>
-                Welcome to <strong><%= salonName %></strong>! Easily find our salon and get turn-by-turn directions on Google Maps by clicking the button below.
-              <% } %>
+              <% if (lang==='km' ) { %>
+                សូមស្វាគមន៍មកកាន់ <strong>
+                  <%= salonName %>
+                </strong>! បងអាចស្វែងរកទីតាំង និងមើលផ្លូវធ្វើដំណើរមកកាន់ហាងយើងខ្ញុំយ៉ាងងាយស្រួលនៅលើ Google Maps
+                ដោយចុចប៊ូតុងខាងក្រោម។
+                <% } else { %>
+                  Welcome to <strong>
+                    <%= salonName %>
+                  </strong>! Easily find our salon and get turn-by-turn directions on Google Maps by clicking the button
+                  below.
+                  <% } %>
             </p>
 
             <div class="d-flex flex-wrap gap-2 gap-sm-3 mb-4">
-              <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" 
-                 target="_blank" 
-                 rel="noopener noreferrer" 
-                 class="btn-nail btn-nail-lg text-decoration-none shadow-sm"
-                 id="getDirectionsBtn">
+              <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+                class="btn-nail btn-nail-lg text-decoration-none shadow-sm" id="getDirectionsBtn">
                 <span>🗺️</span>
-                <span><%= lang === 'km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %></span>
+                <span>
+                  <%= lang==='km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %>
+                </span>
                 <span class="small opacity-75">↗</span>
               </a>
             </div>
@@ -328,34 +365,41 @@
             <div class="pt-3 border-top d-flex flex-wrap gap-3 gap-sm-4 text-secondary small">
               <div class="d-flex align-items-center gap-2">
                 <span class="fs-6">⏰</span>
-                <span><%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang === 'km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun' %>)</span>
+                <span>
+                  <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang==='km' ? 'រៀងរាល់ថ្ងៃ'
+                        : 'Mon - Sun' %>)
+                </span>
               </div>
-              <% if (settings.salonPhone) { %>
-                <div class="d-flex align-items-center gap-2">
+              <% const visitPhones = (settings.salonPhones && settings.salonPhones.length) ? settings.salonPhones : (settings.salonPhone ? [settings.salonPhone] : []); %>
+              <% if (visitPhones.length) { %>
+                <div class="d-flex align-items-center flex-wrap gap-2">
                   <span class="fs-6">📞</span>
-                  <a href="tel:<%= settings.salonPhone %>" class="text-decoration-none text-secondary">
-                    <%= settings.salonPhone %>
-                  </a>
+                  <% visitPhones.forEach(function(phone, idx) { %>
+                    <a href="tel:<%= phone.replace(/\s+/g, '') %>" class="text-decoration-none text-secondary">
+                      <%= phone %>
+                    </a><% if (idx < visitPhones.length - 1) { %><span class="text-secondary">/</span><% } %>
+                  <% }); %>
                 </div>
-              <% } %>
+                <% } %>
             </div>
           </div>
 
           <div class="col-lg-5 text-center">
-            <div class="p-4 rounded-4" style="background: linear-gradient(135deg, #FBEFF2 0%, #F7E2E7 100%); border: 1px solid var(--border);">
+            <div class="p-4 rounded-4"
+              style="background: linear-gradient(135deg, #FBEFF2 0%, #F7E2E7 100%); border: 1px solid var(--border);">
               <div class="display-4 mb-2">📍</div>
               <h5 class="fw-bold mb-2 h6" style="color: var(--plum);">
                 <%= salonName %>
               </h5>
               <p class="text-muted small mb-3">
-                <%= lang === 'km' ? 'មើលទីតាំងផ្ទាល់នៅលើ Google Maps' : 'Open directly in Google Maps' %>
+                <%= lang==='km' ? 'មើលទីតាំងផ្ទាល់នៅលើ Google Maps' : 'Open directly in Google Maps' %>
               </p>
-              <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" 
-                 target="_blank" 
-                 rel="noopener noreferrer" 
-                 class="btn-outline-nail w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
+              <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+                class="btn-outline-nail w-100 py-2 d-inline-flex align-items-center justify-content-center gap-2">
                 <span>📍</span>
-                <span><%= lang === 'km' ? 'បើកមើលផែនទី' : 'Open Maps' %></span>
+                <span>
+                  <%= lang==='km' ? 'បើកមើលផែនទី' : 'Open Maps' %>
+                </span>
                 <span class="small">↗</span>
               </a>
             </div>
@@ -368,7 +412,8 @@
   <!-- Telegram Bot Integration Banner -->
   <section class="py-4 py-md-5">
     <div class="container">
-      <div class="glass-card p-3 p-sm-4 p-md-5 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 gap-md-4"
+      <div
+        class="glass-card p-3 p-sm-4 p-md-5 d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 gap-md-4"
         style="background: linear-gradient(135deg, #FFFFFF 0%, #FEF5F7 100%);">
         <div>
           <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Telegram Booking Bot</span>
@@ -380,7 +425,8 @@
               : 'Enjoy automated step-by-step booking and instant confirmation alerts directly in Telegram.' %>
           </p>
         </div>
-        <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer" class="btn-plum text-nowrap w-100 w-md-auto text-center justify-content-center">
+        <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer"
+          class="btn-plum text-nowrap w-100 w-md-auto text-center justify-content-center">
           ✈️ <%= lang==='km' ? 'Telegram (@miniroomnail_bot)' : 'Open @miniroomnail_bot' %>
         </a>
       </div>
@@ -392,11 +438,14 @@
     <div class="container text-center">
       <p class="mb-1"><strong>
           <%= salonName %>
-        </strong> — <%= lang==='km' ? 'ស្ទូឌីយោថែរក្សាក្រចកដៃកម្រិតខ្ពស់' : 'Premier Fingernail Studio & Manicure Art' %>
+        </strong> — <%= lang==='km' ? 'ស្ទូឌីយោថែរក្សាក្រចកដៃកម្រិតខ្ពស់' : 'Premier Fingernail Studio & Manicure Art'
+          %>
       </p>
       <p class="small text-secondary mb-0">© <%= new Date().getFullYear() %>
           <%= salonName %>. <%= lang==='km' ? 'រក្សាសិទ្ធិគ្រប់យ៉ាង' : 'All rights reserved.' %>
-          • <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-secondary">📍 <%= lang === 'km' ? 'ទីតាំងហាង (Google Maps)' : 'Our Location (Google Maps)' %></a>
+              • <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+                class="text-decoration-none text-secondary">📍 <%= lang==='km' ? 'ទីតាំងហាង (Google Maps)'
+                  : 'Our Location (Google Maps)' %></a>
       </p>
     </div>
   </footer>
@@ -405,12 +454,17 @@
   <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-lg);">
-        <div class="modal-header border-bottom pb-3" style="background: var(--bg-sand); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
+        <div class="modal-header border-bottom pb-3"
+          style="background: var(--bg-sand); border-top-left-radius: var(--radius-lg); border-top-right-radius: var(--radius-lg);">
           <div class="d-flex align-items-center gap-2">
             <span class="fs-4">👤</span>
             <div>
-              <h5 class="modal-title fw-bold h6 mb-0" id="profileModalLabel"><%= lang === 'km' ? 'ព័ត៌មានអតិថិជន & ហាង' : 'Customer Profile & Salon' %></h5>
-              <small class="text-muted"><%= salonName %></small>
+              <h5 class="modal-title fw-bold h6 mb-0" id="profileModalLabel">
+                <%= lang==='km' ? 'ព័ត៌មានអតិថិជន & ហាង' : 'Customer Profile & Salon' %>
+              </h5>
+              <small class="text-muted">
+                <%= salonName %>
+              </small>
             </div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -419,40 +473,61 @@
           <!-- Customer Saved Details -->
           <div class="glass-card-subtle mb-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="fw-bold small text-dark">📋 <%= lang === 'km' ? 'ព័ត៌មានដែលបានរក្សាទុក' : 'Saved Customer Info' %></span>
-              <span class="badge bg-light text-secondary border small"><%= lang === 'km' ? 'ស្វ័យប្រវត្តិ' : 'Auto-Saved' %></span>
+              <span class="fw-bold small text-dark">📋 <%= lang==='km' ? 'ព័ត៌មានដែលបានរក្សាទុក' : 'Saved Customer Info'
+                  %></span>
+              <span class="badge bg-light text-secondary border small">
+                <%= lang==='km' ? 'ស្វ័យប្រវត្តិ' : 'Auto-Saved' %>
+              </span>
             </div>
             <div id="profileSavedDetails">
               <p class="small text-muted mb-0" id="profileNoSavedInfo">
-                <%= lang === 'km' ? 'ព័ត៌មានឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នកនឹងត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅពេលកក់លើកដំបូង។' : 'Your name and phone number will be remembered here after your first booking.' %>
+                <%= lang==='km'
+                  ? 'ព័ត៌មានឈ្មោះ និងលេខទូរស័ព្ទរបស់អ្នកនឹងត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិនៅពេលកក់លើកដំបូង។'
+                  : 'Your name and phone number will be remembered here after your first booking.' %>
               </p>
               <div id="profileSavedContent" class="d-none">
-                <div class="small"><strong><%= lang === 'km' ? 'ឈ្មោះ៖' : 'Name:' %></strong> <span id="profNameDisplay">-</span></div>
-                <div class="small"><strong><%= lang === 'km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %></strong> <span id="profPhoneDisplay">-</span></div>
+                <div class="small"><strong>
+                    <%= lang==='km' ? 'ឈ្មោះ៖' : 'Name:' %>
+                  </strong> <span id="profNameDisplay">-</span></div>
+                <div class="small"><strong>
+                    <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
+                  </strong> <span id="profPhoneDisplay">-</span></div>
               </div>
             </div>
           </div>
 
           <!-- Quick Action Links -->
           <div class="d-flex flex-column gap-2 mb-3">
-            <a href="/status?lang=<%= lang %>" class="btn btn-outline-dark d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="/status?lang=<%= lang %>"
+              class="btn btn-outline-dark d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>🔍</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'មើលប្រវត្តិនិងស្ថានភាពការកក់' : 'View My Appointments' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'មើលប្រវត្តិនិងស្ថានភាពការកក់' : 'View My Appointments' %>
+                </span>
               </span>
               <span>→</span>
             </a>
-            <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="https://maps.app.goo.gl/4qxBK6hFcZJoorRK7?g_st=it" target="_blank" rel="noopener noreferrer"
+              class="btn btn-outline-danger d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>🗺️</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'មើលផ្លូវទៅហាង (Google Maps)' : 'Get Directions (Google Maps)' %>
+                </span>
               </span>
               <span>↗</span>
             </a>
-            <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="min-height: 46px;">
+            <a href="https://t.me/miniroomnail_bot" target="_blank" rel="noopener noreferrer"
+              class="btn btn-outline-primary d-flex align-items-center justify-content-between py-2 px-3 rounded-3"
+              style="min-height: 46px;">
               <span class="d-flex align-items-center gap-2">
                 <span>✈️</span>
-                <span class="fw-bold small"><%= lang === 'km' ? 'ជំនួយការកក់ Telegram Bot' : 'Telegram Booking Bot' %></span>
+                <span class="fw-bold small">
+                  <%= lang==='km' ? 'ជំនួយការកក់ Telegram Bot' : 'Telegram Booking Bot' %>
+                </span>
               </span>
               <span>↗</span>
             </a>
@@ -460,10 +535,24 @@
 
           <!-- Salon Info -->
           <div class="pt-2 border-top small text-secondary">
-            <div>⏰ <strong><%= lang === 'km' ? 'ម៉ោងបើកហាង៖' : 'Hours:' %></strong> <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang === 'km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun' %>)</div>
-            <% if (settings.salonPhone) { %>
-              <div class="mt-1">📞 <strong><%= lang === 'km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %></strong> <a href="tel:<%= settings.salonPhone %>" class="text-decoration-none text-dark"><%= settings.salonPhone %></a></div>
-            <% } %>
+            <div>⏰ <strong>
+                <%= lang==='km' ? 'ម៉ោងបើកហាង៖' : 'Hours:' %>
+              </strong>
+              <%= settings.openingTime %> - <%= settings.closingTime %> (<%= lang==='km' ? 'រៀងរាល់ថ្ងៃ' : 'Mon - Sun'
+                    %>)
+            </div>
+            <% const footerPhones = (settings.salonPhones && settings.salonPhones.length) ? settings.salonPhones : (settings.salonPhone ? [settings.salonPhone] : []); %>
+            <% if (footerPhones.length) { %>
+              <div class="mt-1">📞 <strong>
+                  <%= lang==='km' ? 'លេខទូរស័ព្ទ៖' : 'Phone:' %>
+                </strong>
+                <% footerPhones.forEach(function(phone, idx) { %>
+                  <a href="tel:<%= phone.replace(/\s+/g, '') %>" class="text-decoration-none text-dark">
+                    <%= phone %>
+                  </a><% if (idx < footerPhones.length - 1) { %> / <% } %>
+                <% }); %>
+              </div>
+              <% } %>
           </div>
         </div>
       </div>
@@ -474,47 +563,57 @@
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="/?lang=<%= lang %>" class="bottom-nav-item active">
       <span class="bottom-nav-icon">🏠</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'ទំព័រដើម' : 'Home' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'ទំព័រដើម' : 'Home' %>
+      </span>
     </a>
     <a href="/services?lang=<%= lang %>" class="bottom-nav-item">
       <span class="bottom-nav-icon">💅</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'សេវាកម្ម' : 'Services' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'សេវាកម្ម' : 'Services' %>
+      </span>
     </a>
     <a href="/book?lang=<%= lang %>" class="bottom-nav-item book-highlight">
       <span class="bottom-nav-icon-wrap">📅</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'កក់ណាត់' : 'Book' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'កក់ណាត់' : 'Book' %>
+      </span>
     </a>
     <a href="/status?lang=<%= lang %>" class="bottom-nav-item">
       <span class="bottom-nav-icon">🔍</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'ការកក់' : 'Bookings' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'ការកក់' : 'Bookings' %>
+      </span>
     </a>
     <a href="#" class="bottom-nav-item" data-bs-toggle="modal" data-bs-target="#profileModal">
       <span class="bottom-nav-icon">👤</span>
-      <span class="bottom-nav-label"><%= lang === 'km' ? 'គណនី' : 'Profile' %></span>
+      <span class="bottom-nav-label">
+        <%= lang==='km' ? 'គណនី' : 'Profile' %>
+      </span>
     </a>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   <script>
-    (function() {
+    (function () {
       // Mobile Drawer Toggle
       const toggleBtn = document.getElementById('salonMenuToggle');
       const drawer = document.getElementById('salonMobileDrawer');
       if (toggleBtn && drawer) {
-        toggleBtn.addEventListener('click', function(e) {
+        toggleBtn.addEventListener('click', function (e) {
           e.stopPropagation();
           const isOpen = drawer.classList.toggle('show');
           toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           toggleBtn.innerHTML = isOpen ? '✕' : '☰';
         });
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
           if (!drawer.contains(e.target) && !toggleBtn.contains(e.target) && drawer.classList.contains('show')) {
             drawer.classList.remove('show');
             toggleBtn.setAttribute('aria-expanded', 'false');
             toggleBtn.innerHTML = '☰';
           }
         });
-        document.addEventListener('keydown', function(e) {
+        document.addEventListener('keydown', function (e) {
           if (e.key === 'Escape' && drawer.classList.contains('show')) {
             drawer.classList.remove('show');
             toggleBtn.setAttribute('aria-expanded', 'false');
@@ -539,7 +638,7 @@
             phoneDisp.innerText = savedPhone || '-';
           }
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
 </body>

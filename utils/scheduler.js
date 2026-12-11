@@ -109,51 +109,53 @@ async function getAvailableSlots(dateStr, durationMinutes, settings, timeZone = 
   const currentTime = getLocalCurrentTime(timeZone);
   const isToday = dateStr === today;
 
-  // Retrieve existing pending & confirmed bookings for this date
+  // Retrieve existing pending & confirmed bookings for this date (only time columns needed)
   const activeBookings = await Booking.find({
     date: dateStr,
     status: { $in: ['pending', 'confirmed'] }
-  }).lean();
+})
+    .select('id, time, end_time, duration_minutes')
+  .lean();
 
-  const slots = [];
+const slots = [];
 
-  for (let m = openMins; m + duration <= closeMins; m += interval) {
-    const slotStart = minutesToTime(m);
-    const slotEnd = calculateEndTime(slotStart, duration);
+for (let m = openMins; m + duration <= closeMins; m += interval) {
+  const slotStart = minutesToTime(m);
+  const slotEnd = calculateEndTime(slotStart, duration);
 
-    // If today, filter out times that have already passed
-    if (isToday && slotStart <= currentTime) {
-      continue;
-    }
+  // If today, filter out times that have already passed
+  if (isToday && slotStart <= currentTime) {
+    continue;
+  }
 
-    // Filter out slots overlapping with lunch / salon break
-    if (
-      settings.breakStart &&
-      settings.breakEnd &&
-      intervalsOverlap(slotStart, slotEnd, settings.breakStart, settings.breakEnd)
-    ) {
-      continue;
-    }
+  // Filter out slots overlapping with lunch / salon break
+  if (
+    settings.breakStart &&
+    settings.breakEnd &&
+    intervalsOverlap(slotStart, slotEnd, settings.breakStart, settings.breakEnd)
+  ) {
+    continue;
+  }
 
-    // Count concurrent overlapping bookings
-    let concurrent = 0;
-    for (const b of activeBookings) {
-      const bEnd = b.endTime || calculateEndTime(b.time, b.durationMinutes || 45);
-      if (intervalsOverlap(slotStart, slotEnd, b.time, bEnd)) {
-        concurrent++;
-      }
-    }
-
-    if (concurrent < maxCapacity) {
-      slots.push({
-        time: slotStart,
-        endTime: slotEnd,
-        availableCapacity: maxCapacity - concurrent
-      });
+  // Count concurrent overlapping bookings
+  let concurrent = 0;
+  for (const b of activeBookings) {
+    const bEnd = b.endTime || calculateEndTime(b.time, b.durationMinutes || 45);
+    if (intervalsOverlap(slotStart, slotEnd, b.time, bEnd)) {
+      concurrent++;
     }
   }
 
-  return slots;
+  if (concurrent < maxCapacity) {
+    slots.push({
+      time: slotStart,
+      endTime: slotEnd,
+      availableCapacity: maxCapacity - concurrent
+    });
+  }
+}
+
+return slots;
 }
 
 async function checkSlotAvailability(dateStr, startTimeStr, durationMinutes, settings, excludeBookingId = null, timeZone = DEFAULT_TIMEZONE) {
@@ -196,7 +198,9 @@ async function checkSlotAvailability(dateStr, startTimeStr, durationMinutes, set
     filter._id = { $ne: excludeBookingId };
   }
 
-  const activeBookings = await Booking.find(filter).lean();
+  const activeBookings = await Booking.find(filter)
+    .select('id, time, end_time, duration_minutes')
+    .lean();
   let concurrent = 0;
   for (const b of activeBookings) {
     const bEnd = b.endTime || calculateEndTime(b.time, b.durationMinutes || 45);

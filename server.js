@@ -1,4 +1,5 @@
 require('dotenv').config();
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
@@ -31,13 +32,18 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const SALON_NAME = process.env.SALON_NAME || 'Mini Room Nail & Eyelash';
 const SALON_PHONE = process.env.SALON_PHONE || '012345678';
+const ASSET_VERSION = '20261211';
+
+// Trust Vercel / cloud reverse proxy headers
+app.set('trust proxy', 1);
 
 // ==========================================
 // MULTER — In-memory storage for Supabase uploads
 // ==========================================
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const ALLOWED_EXTENSIONS = /\.(jpg|jpeg|png|webp)$/i;
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+// 4 MB keeps multipart payloads safely under Vercel's 4.5 MB serverless body limit
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -53,12 +59,60 @@ const upload = multer({
   }
 });
 
-// Express middleware
+// Express middleware & Vercel-safe path resolution
+const viewsDir = fs.existsSync(path.join(__dirname, 'views'))
+  ? path.join(__dirname, 'views')
+  : path.join(process.cwd(), 'views');
+const publicDir = fs.existsSync(path.join(__dirname, 'public'))
+  ? path.join(__dirname, 'public')
+  : path.join(process.cwd(), 'public');
+
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
+app.set('views', viewsDir);
+app.locals.assetVersion = ASSET_VERSION;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(publicDir, {
+  maxAge: process.env.NODE_ENV === 'production' ? '1d' : 0,
+  etag: true
+}));
+
+// Lightweight request performance monitoring (no PII or secrets logged)
+app.use((req, res, next) => {
+  const start = performance.now();
+  const origWriteHead = res.writeHead;
+  res.writeHead = function (...args) {
+    const durationMs = Number((performance.now() - start).toFixed(1));
+    if (!res.headersSent) {
+      res.setHeader('X-Response-Time', `${durationMs}ms`);
+      res.setHeader('Server-Timing', `app;dur=${durationMs}`);
+    }
+    return origWriteHead.apply(this, args);
+  };
+  res.on('finish', () => {
+    const durationMs = Number((performance.now() - start).toFixed(1));
+    if (process.env.PERF_LOG === 'true' || durationMs >= 800) {
+      console.log(JSON.stringify({
+        type: 'http_perf',
+        method: req.method,
+        route: req.path,
+        status: res.statusCode,
+        durationMs
+      }));
+    }
+  });
+  next();
+});
+
+// Cache-Control helpers
+function setPublicCache(res, sMaxAge = 30, swr = 120) {
+  res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${sMaxAge}, stale-while-revalidate=${swr}`);
+  res.setHeader('Vary', 'Accept-Language');
+}
+
+function setPrivateNoStore(res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+}
 
 // Language helper for web requests
 function getLang(req) {
@@ -75,11 +129,17 @@ function getLang(req) {
 // Basic Authentication for Admin Routes (dynamically validates against process.env)
 const adminAuth = basicAuth({
   authorizer: (username, password) => {
-    const expectedUsername = (process.env.ADMIN_USERNAME || 'admin').trim();
-    let expectedPassword = (process.env.ADMIN_PASSWORD || 'Ramon11@').trim();
-    if (expectedPassword === '123' || expectedPassword === 'admin123') {
-      expectedPassword = 'Ramon11@';
+    const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+    const expectedUsername = (process.env.ADMIN_USERNAME || (isProd ? '' : 'admin')).trim();
+    const rawPassword = (process.env.ADMIN_PASSWORD || '').trim();
+    const isWeakDefault = !rawPassword || rawPassword === '123' || rawPassword === 'admin123' || (isProd && rawPassword.length < 8);
+
+    if (isProd && (!expectedUsername || isWeakDefault)) {
+      console.error('[Security Error] Explicit ADMIN_USERNAME and strong ADMIN_PASSWORD (>=8 chars) are required in production.');
+      return false;
     }
+
+    const expectedPassword = isWeakDefault ? 'Ramon11@' : rawPassword;
     const userMatches = basicAuth.safeCompare(username, expectedUsername);
     const passMatches = basicAuth.safeCompare(password, expectedPassword);
     return userMatches && passMatches;
@@ -94,11 +154,50 @@ const adminAuth = basicAuth({
 // Interactive bot interactions are handled independently by Cloudflare Workers.
 // ==========================================
 
+const TELEGRAM_FETCH_TIMEOUT_MS = 2500;
+const NOTIFICATION_TASK_TIMEOUT_MS = 3500;
+const NOTIFICATION_DEDUP_TTL_MS = 30 * 1000;
+const recentNotificationKeys = new Map();
+
+function isDuplicateNotification(dedupKey) {
+  const now = Date.now();
+  // Prune expired entries occasionally to keep memory bounded
+  if (recentNotificationKeys.size > 200) {
+    for (const [k, exp] of recentNotificationKeys.entries()) {
+      if (now > exp) recentNotificationKeys.delete(k);
+    }
+  }
+  const expiresAt = recentNotificationKeys.get(dedupKey);
+  if (expiresAt && now < expiresAt) {
+    return true;
+  }
+  recentNotificationKeys.set(dedupKey, now + NOTIFICATION_DEDUP_TTL_MS);
+  return false;
+}
+
+async function fetchTelegramWithTimeout(url, payload, timeoutMs = TELEGRAM_FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  if (typeof timer.unref === 'function') timer.unref();
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function sendTelegramMessage(chatId, text, options = {}) {
   const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   if (!token || !chatId) return null;
 
   const url = `https://api.telegram.org/bot${token}/sendMessage`;
+  const timeoutMs = options.timeoutMs || TELEGRAM_FETCH_TIMEOUT_MS;
   const payload = {
     chat_id: chatId,
     text: text,
@@ -109,39 +208,25 @@ async function sendTelegramMessage(chatId, text, options = {}) {
   }
 
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const result = await res.json();
+    const result = await fetchTelegramWithTimeout(url, payload, timeoutMs);
     if (!result.ok) {
       if (result.parameters?.migrate_to_chat_id) {
-        const migratedId = result.parameters.migrate_to_chat_id;
-        payload.chat_id = migratedId;
-        const retryRes = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        return await retryRes.json();
+        payload.chat_id = result.parameters.migrate_to_chat_id;
+        return await fetchTelegramWithTimeout(url, payload, timeoutMs);
       }
       if (payload.parse_mode && (result.description || '').toLowerCase().includes('parse')) {
         console.warn(`[Telegram Fallback] Retrying sendTelegramMessage as plain text due to parse error: ${result.description}`);
         delete payload.parse_mode;
-        const retryRes = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        return await retryRes.json();
+        return await fetchTelegramWithTimeout(url, payload, timeoutMs);
       }
-      console.warn('[Telegram Outgoing Notice]:', result.description);
+      console.warn('[Telegram Outgoing Notice]:', result.description || 'Unknown Telegram API error');
     }
     return result;
   } catch (err) {
-    console.error('[Telegram Outgoing Network Error]:', err.message);
-    return null;
+    // Log error type/message safely without exposing bot token or URL
+    const reason = err?.name === 'AbortError' ? `Timed out after ${timeoutMs}ms` : (err?.message || 'Network error');
+    console.error('[Telegram Outgoing Network Error]:', reason);
+    return { ok: false, description: reason };
   }
 }
 
@@ -152,7 +237,13 @@ async function notifyAdminTelegram(booking) {
     if (!adminChatId) {
       console.log(`[Telegram Notice] Booking #${booking.bookingReference} received, but ADMIN_TELEGRAM_CHAT_ID is not configured.`);
     }
-    return;
+    return { ok: false, skipped: 'not_configured' };
+  }
+
+  const bookingId = String(booking._id || booking.id || booking.bookingReference || '');
+  const dedupKey = `adminNew:${bookingId}`;
+  if (bookingId && isDuplicateNotification(dedupKey)) {
+    return { ok: true, skipped: 'duplicate' };
   }
 
   const lang = booking.language === 'km' ? 'km' : 'en';
@@ -168,25 +259,34 @@ async function notifyAdminTelegram(booking) {
   };
 
   try {
-    await sendTelegramMessage(adminChatId, msgText, {
+    const result = await sendTelegramMessage(adminChatId, msgText, {
       parse_mode: 'Markdown',
       reply_markup: inlineKeyboard
     });
-    Notification.log({
-      bookingId: booking._id || booking.id,
-      recipient: adminChatId,
-      channel: 'telegram',
-      message: msgText,
-      status: 'sent'
-    }).catch(() => { });
+    const sentOk = Boolean(result && result.ok);
+    try {
+      await Notification.log({
+        bookingId: booking._id || booking.id,
+        recipient: adminChatId,
+        channel: 'telegram',
+        message: msgText,
+        status: sentOk ? 'sent' : 'failed'
+      });
+    } catch (logErr) {
+      console.warn('[Notification Log Warning]:', logErr?.message || 'Failed to log notification');
+    }
+    return { ok: sentOk, result };
   } catch (err) {
-    console.error('Failed to send admin Telegram alert:', err.message);
+    console.error('Failed to send admin Telegram alert:', err?.message || 'Unknown error');
+    return { ok: false, error: err?.message || 'Unknown error' };
   }
 }
 
 async function sendCustomerStatusTelegram(booking) {
   const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
-  if (!token || !booking.telegramId) return;
+  if (!token || !booking.telegramId) {
+    return { ok: false, skipped: 'not_configured' };
+  }
 
   const lang = booking.language === 'km' ? 'km' : 'en';
   const t = messages[lang];
@@ -196,7 +296,13 @@ async function sendCustomerStatusTelegram(booking) {
   else if (booking.status === 'rejected') messageText = t.statusRejected(booking);
   else if (booking.status === 'cancelled') messageText = t.statusCancelled(booking);
   else if (booking.status === 'completed') messageText = t.statusCompleted(booking);
-  else return;
+  else return { ok: false, skipped: 'unsupported_status' };
+
+  const bookingId = String(booking._id || booking.id || booking.bookingReference || '');
+  const dedupKey = `customerStatus:${bookingId}:${booking.status}:${booking.date}:${booking.time}`;
+  if (bookingId && isDuplicateNotification(dedupKey)) {
+    return { ok: true, skipped: 'duplicate' };
+  }
 
   try {
     const sendOptions = { parse_mode: 'Markdown' };
@@ -207,25 +313,59 @@ async function sendCustomerStatusTelegram(booking) {
         ]
       };
     }
-    await sendTelegramMessage(booking.telegramId, messageText, sendOptions);
-    Notification.log({
-      bookingId: booking._id || booking.id,
-      recipient: booking.telegramId,
-      channel: 'telegram',
-      message: messageText,
-      status: 'sent'
-    }).catch(() => { });
+    const result = await sendTelegramMessage(booking.telegramId, messageText, sendOptions);
+    const sentOk = Boolean(result && result.ok);
+    try {
+      await Notification.log({
+        bookingId: booking._id || booking.id,
+        recipient: booking.telegramId,
+        channel: 'telegram',
+        message: messageText,
+        status: sentOk ? 'sent' : 'failed'
+      });
+    } catch (logErr) {
+      console.warn('[Notification Log Warning]:', logErr?.message || 'Failed to log notification');
+    }
+    return { ok: sentOk, result };
   } catch (err) {
-    console.error('Failed to notify customer on Telegram:', err.message);
+    console.error('Failed to notify customer on Telegram:', err?.message || 'Unknown error');
+    return { ok: false, error: err?.message || 'Unknown error' };
   }
+}
+
+/**
+ * Executes a Telegram notification task safely within the Vercel Serverless lifecycle
+ * using a deterministic bounded-await before completing the HTTP response.
+ */
+async function runNotificationTask(taskFn, timeoutMs = NOTIFICATION_TASK_TIMEOUT_MS) {
+  const safeTask = Promise.resolve()
+    .then(() => taskFn())
+    .catch(err => {
+      console.error('[Telegram Lifecycle Error]:', err?.message || 'Unknown error');
+      return { ok: false, error: err?.message || 'Unknown error' };
+    });
+
+  let timer;
+  const timeoutPromise = new Promise(resolve => {
+    timer = setTimeout(() => {
+      console.warn(`[Telegram Lifecycle Notice] Notification exceeded ${timeoutMs}ms timeout; returning HTTP response.`);
+      resolve({ ok: false, timedOut: true });
+    }, timeoutMs);
+    if (typeof timer.unref === 'function') timer.unref();
+  });
+
+  const outcome = await Promise.race([safeTask, timeoutPromise]);
+  clearTimeout(timer);
+  return { mode: 'bounded_await', ...outcome };
 }
 
 // ==========================================
 // PUBLIC WEBSITE ROUTES
 // ==========================================
 
-// Health Check Endpoint (Render.com Zero-Downtime Health Probes)
+// Health Check Endpoint (Vercel / Cloud Health Probes)
 app.get('/health', (req, res) => {
+  setPrivateNoStore(res);
   res.status(200).json({
     status: 'ok',
     uptime: Math.floor(process.uptime()),
@@ -237,8 +377,11 @@ app.get('/health', (req, res) => {
 app.get('/', async (req, res) => {
   try {
     const lang = getLang(req);
-    const settings = await SalonSetting.getSettings();
-    const services = await Service.find({ isActive: true, category: 'fingernail' }).sort({ price: 1 }).lean();
+    const [settings, services] = await Promise.all([
+      SalonSetting.getSettings(),
+      Service.find({ isActive: true, category: 'fingernail' }).sort({ price: 1 }).limit(3).lean()
+    ]);
+    setPublicCache(res, 30, 120);
     res.render('home', {
       salonName: settings.salonName || SALON_NAME,
       settings,
@@ -251,18 +394,51 @@ app.get('/', async (req, res) => {
   }
 });
 
-// Fingernail Services Catalog
+// Fingernail Services Catalog (Server-side paginated & group-filterable)
 app.get('/services', async (req, res) => {
   try {
     const lang = getLang(req);
-    const settings = await SalonSetting.getSettings();
-    const serviceGroups = await ServiceGroup.find({ isActive: true });
-    const services = await Service.find({ isActive: true, category: 'fingernail' }).sort({ price: 1 }).lean();
+    const groupFilter = (req.query.group || 'all').trim();
+    const search = (req.query.q || '').trim();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.max(3, Math.min(parseInt(req.query.limit, 10) || 12, 50));
+
+    const [settings, serviceGroups, allActiveServices] = await Promise.all([
+      SalonSetting.getSettings(),
+      ServiceGroup.find({ isActive: true }),
+      Service.find({ isActive: true, category: 'fingernail' }).sort({ price: 1 }).lean()
+    ]);
+
+    const paginated = Service.paginateList(allActiveServices, {
+      groupId: groupFilter,
+      search,
+      page,
+      limit
+    });
+
+    const groupCounts = {};
+    for (const s of allActiveServices) {
+      const gid = String(s.groupId || '');
+      groupCounts[gid] = (groupCounts[gid] || 0) + 1;
+    }
+
+    setPublicCache(res, 30, 120);
     res.render('services', {
       salonName: settings.salonName || SALON_NAME,
       settings,
-      services,
+      services: paginated.items,
+      allServicesCount: allActiveServices.length,
+      groupCounts,
       serviceGroups,
+      pagination: {
+        page: paginated.page,
+        limit: paginated.limit,
+        total: paginated.total,
+        totalPages: paginated.totalPages,
+        hasPrev: paginated.hasPrev,
+        hasNext: paginated.hasNext
+      },
+      filters: { group: groupFilter, q: search },
       lang
     });
   } catch (err) {
@@ -271,15 +447,67 @@ app.get('/services', async (req, res) => {
   }
 });
 
+// Public API: Paginated Services Catalog (for AJAX filtering & pagination)
+app.get('/api/services', async (req, res) => {
+  try {
+    const lang = getLang(req);
+    const groupFilter = (req.query.group || 'all').trim();
+    const search = (req.query.q || '').trim();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.max(3, Math.min(parseInt(req.query.limit, 10) || 12, 50));
+
+    const [serviceGroups, paginated] = await Promise.all([
+      ServiceGroup.find({ isActive: true }),
+      Service.findPaginated({
+        isActive: true,
+        category: 'fingernail',
+        groupId: groupFilter,
+        search,
+        page,
+        limit
+      })
+    ]);
+
+    setPublicCache(res, 30, 120);
+    res.json({
+      success: true,
+      lang,
+      filters: { group: groupFilter, q: search },
+      pagination: {
+        page: paginated.page,
+        limit: paginated.limit,
+        total: paginated.total,
+        totalPages: paginated.totalPages,
+        hasPrev: paginated.hasPrev,
+        hasNext: paginated.hasNext
+      },
+      serviceGroups: serviceGroups.map(g => ({
+        id: g.id,
+        name: g.name,
+        nameKm: g.nameKm,
+        description: g.description,
+        descriptionKm: g.descriptionKm
+      })),
+      services: paginated.items
+    });
+  } catch (err) {
+    console.error('Services API error:', err);
+    res.status(500).json({ success: false, message: 'Failed to load services.' });
+  }
+});
+
 // Book an Appointment Page
 app.get('/book', async (req, res) => {
   try {
     const lang = getLang(req);
-    const settings = await SalonSetting.getSettings();
-    const serviceGroups = await ServiceGroup.find({ isActive: true });
-    const services = await Service.find({ isActive: true, category: 'fingernail' }).sort({ price: 1 }).lean();
+    const [settings, serviceGroups, services] = await Promise.all([
+      SalonSetting.getSettings(),
+      ServiceGroup.find({ isActive: true }),
+      Service.find({ isActive: true, category: 'fingernail' }).sort({ price: 1 }).lean()
+    ]);
     const today = getLocalToday();
 
+    setPublicCache(res, 15, 60);
     res.render('book', {
       salonName: settings.salonName || SALON_NAME,
       settings,
@@ -298,17 +526,20 @@ app.get('/book', async (req, res) => {
 // API: Available slots for date & fingernail service
 app.get('/api/available-slots', async (req, res) => {
   try {
+    setPrivateNoStore(res);
     const { serviceId, date } = req.query;
     if (!serviceId || !date) {
       return res.status(400).json({ success: false, message: 'serviceId and date are required.' });
     }
 
-    const service = await Service.findById(serviceId);
+    const [service, settings] = await Promise.all([
+      Service.findById(serviceId),
+      SalonSetting.getSettings()
+    ]);
     if (!service || !service.isActive || service.category !== 'fingernail') {
       return res.status(400).json({ success: false, message: 'Invalid or inactive fingernail service.' });
     }
 
-    const settings = await SalonSetting.getSettings();
     const slots = await getAvailableSlots(date, service.durationMinutes, settings);
 
     res.json({
@@ -331,11 +562,12 @@ app.get('/api/available-slots', async (req, res) => {
 
 // POST: Book an Appointment (Website)
 app.post('/book', async (req, res) => {
+  setPrivateNoStore(res);
   const lang = getLang(req);
-  const settings = await SalonSetting.getSettings();
 
   try {
     const { serviceId, date, time, customerName, phone, notes } = req.body;
+    const settings = await SalonSetting.getSettings();
 
     // 1. Basic validation
     if (!customerName?.trim() || !phone?.trim() || !serviceId || !date || !time) {
@@ -403,7 +635,10 @@ app.post('/book', async (req, res) => {
       status: 'pending'
     });
 
-    // 5. Render Confirmation Result
+    // 5. Alert Admin on Telegram within Vercel Serverless lifecycle (before response finishes)
+    await runNotificationTask(() => notifyAdminTelegram(booking));
+
+    // 6. Render Confirmation Result
     res.render('result', {
       salonName: settings.salonName || SALON_NAME,
       success: true,
@@ -411,9 +646,6 @@ app.post('/book', async (req, res) => {
       lang,
       message: ''
     });
-
-    // 6. Alert Admin on Telegram (non-blocking)
-    notifyAdminTelegram(booking).catch(err => console.error('Admin alert error:', err.message));
   } catch (err) {
     console.error('Booking submission error:', err);
     res.status(500).render('result', {
@@ -428,34 +660,61 @@ app.post('/book', async (req, res) => {
   }
 });
 
-// Customer Booking Status Lookup Page
+// Customer Booking Status Lookup Page (Server-side paginated)
+function buildStatusLookupFilter(query) {
+  const cleanPhone = query.replace(/[^\d+]/g, '');
+  const orConditions = [{ bookingReference: { $regex: new RegExp(`^${query}$`, 'i') } }];
+  if (cleanPhone) {
+    orConditions.push({ phone: { $regex: new RegExp(cleanPhone, 'i') } });
+  }
+  return { $or: orConditions };
+}
+
 app.get('/status', async (req, res) => {
   try {
+    setPrivateNoStore(res);
     const lang = getLang(req);
-    const settings = await SalonSetting.getSettings();
     const query = req.query.query ? req.query.query.trim() : '';
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.max(5, Math.min(parseInt(req.query.limit, 10) || 10, 30));
 
     let bookings = [];
+    let pagination = { page: 1, limit, total: 0, totalPages: 1, hasPrev: false, hasNext: false };
     let searched = false;
 
+    let settings;
     if (query) {
       searched = true;
-      bookings = await Booking.find({
-        $or: [
-          { bookingReference: { $regex: new RegExp(`^${query}$`, 'i') } },
-          { phone: { $regex: new RegExp(query.replace(/[^\d+]/g, ''), 'i') } }
-        ]
-      })
-        .sort({ date: -1, time: -1 })
-        .limit(20)
-        .lean();
+      const [loadedSettings, paginated] = await Promise.all([
+        SalonSetting.getSettings(),
+        Booking.findPaginated({
+          filter: buildStatusLookupFilter(query),
+          sort: { date: -1, time: -1 },
+          page,
+          limit
+        })
+      ]);
+      settings = loadedSettings;
+      bookings = paginated.items;
+      pagination = {
+        page: paginated.page,
+        limit: paginated.limit,
+        total: paginated.total,
+        totalPages: paginated.totalPages,
+        hasPrev: paginated.hasPrev,
+        hasNext: paginated.hasNext
+      };
+    } else {
+      settings = await SalonSetting.getSettings();
     }
 
     res.render('status', {
       salonName: settings.salonName || SALON_NAME,
+      settings,
       query,
       searched,
       bookings,
+      pagination,
       lang
     });
   } catch (err) {
@@ -464,113 +723,229 @@ app.get('/status', async (req, res) => {
   }
 });
 
+// Public API: Paginated Booking Status Lookup
+app.get('/api/status', async (req, res) => {
+  try {
+    setPrivateNoStore(res);
+    const lang = getLang(req);
+    const query = req.query.query ? req.query.query.trim() : '';
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.max(5, Math.min(parseInt(req.query.limit, 10) || 10, 30));
+
+    if (!query) {
+      return res.json({
+        success: true,
+        searched: false,
+        query: '',
+        bookings: [],
+        pagination: { page: 1, limit, total: 0, totalPages: 1, hasPrev: false, hasNext: false },
+        lang
+      });
+    }
+
+    const paginated = await Booking.findPaginated({
+      filter: buildStatusLookupFilter(query),
+      sort: { date: -1, time: -1 },
+      page,
+      limit
+    });
+
+    res.json({
+      success: true,
+      searched: true,
+      query,
+      lang,
+      bookings: paginated.items,
+      pagination: {
+        page: paginated.page,
+        limit: paginated.limit,
+        total: paginated.total,
+        totalPages: paginated.totalPages,
+        hasPrev: paginated.hasPrev,
+        hasNext: paginated.hasNext
+      }
+    });
+  } catch (err) {
+    console.error('Status API lookup error:', err);
+    res.status(500).json({ success: false, message: 'Failed to look up booking status.' });
+  }
+});
+
 // ==========================================
 // ADMIN DASHBOARD ROUTES (Protected)
 // ==========================================
 
-app.get('/admin', adminAuth, async (req, res) => {
-  try {
-    const activeTab = req.query.tab || 'bookings';
-    const alertMessage = req.query.msg || '';
-    const alertType = req.query.type || 'info';
+    function buildAdminBookingsQuery(reqQuery) {
+      const filterDate = (reqQuery.filterDate || '').trim();
+      const filterStatus = (reqQuery.filterStatus || '').trim();
+      const search = reqQuery.search ? reqQuery.search.trim() : '';
+      const viewMode = reqQuery.view || (filterDate || search ? 'custom' : '7days');
+      const page = Math.max(1, parseInt(reqQuery.page, 10) || 1);
+      const limit = Math.max(1, Math.min(parseInt(reqQuery.limit, 10) || 15, 50));
 
-    const filterDate = req.query.filterDate || '';
-    const filterStatus = req.query.filterStatus || '';
-    const search = req.query.search ? req.query.search.trim() : '';
-    const viewMode = req.query.view || (filterDate || search ? 'custom' : '7days');
+      const today = getLocalToday(DEFAULT_TIMEZONE);
+      const [y, m, d] = today.split('-').map(Number);
+      const dateObj = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      dateObj.setUTCDate(dateObj.getUTCDate() + 7);
+      const end7Days = dateObj.toISOString().slice(0, 10);
 
-    const today = getLocalToday(DEFAULT_TIMEZONE);
-    // Calculate 7-day rolling window end boundary (today + 7 days) in Asia/Phnom_Penh
-    const [y, m, d] = today.split('-').map(Number);
-    const dateObj = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-    dateObj.setUTCDate(dateObj.getUTCDate() + 7);
-    const end7Days = dateObj.toISOString().slice(0, 10);
+      const filter = {};
+      let dateRangeLabel = '';
 
-    // Build filter query
-    const filter = {};
-    let dateRangeLabel = '';
-
-    if (search) {
-      filter.$or = [
-        { bookingReference: { $regex: new RegExp(search, 'i') } },
-        { customerName: { $regex: new RegExp(search, 'i') } },
-        { phone: { $regex: new RegExp(search, 'i') } }
-      ];
-      dateRangeLabel = `Search: "${search}" (All dates)`;
-    } else if (filterDate) {
-      filter.date = filterDate;
-      dateRangeLabel = `Specific Date: ${filterDate}`;
-    } else if (viewMode === 'today') {
-      filter.date = today;
-      dateRangeLabel = `Today: ${today}`;
-    } else if (viewMode === 'upcoming') {
-      filter.date = { $gte: today };
-      dateRangeLabel = `Upcoming Appointments (${today} onwards)`;
-    } else if (viewMode === 'all') {
-      dateRangeLabel = `All Booking History`;
-    } else {
-      // Default: Rolling 7-day window (today through today + 7 days)
-      filter.date = { $gte: today, $lte: end7Days };
-      dateRangeLabel = `Rolling 7-Day Window (${today} to ${end7Days})`;
-    }
-
-    if (filterStatus) {
-      filter.status = filterStatus;
-    }
-
-    let bookings = await Booking.find(filter).sort({ date: 1, time: 1, createdAt: -1 }).lean();
-
-    // In default 7-day view, also include pending bookings scheduled beyond 7 days so new reservations are not missed
-    if (viewMode === '7days' && !search && !filterDate) {
-      const pendingBeyond = await Booking.find({
-        date: { $gt: end7Days },
-        status: 'pending'
-      }).sort({ date: 1, time: 1 }).lean();
-
-      if (pendingBeyond.length > 0) {
-        const existingIds = new Set(bookings.map(b => b.id));
-        for (const pb of pendingBeyond) {
-          if (!existingIds.has(pb.id)) {
-            bookings.push(pb);
+        if (search) {
+          filter.$or = [
+            { bookingReference: { $regex: new RegExp(search, 'i') } },
+            { customerName: { $regex: new RegExp(search, 'i') } },
+            { phone: { $regex: new RegExp(search, 'i') } }
+          ];
+          dateRangeLabel = `Search: "${search}" (All dates)`;
+          if (filterStatus) filter.status = filterStatus;
+        } else if (filterDate) {
+          filter.date = filterDate;
+          dateRangeLabel = `Specific Date: ${filterDate}`;
+          if (filterStatus) filter.status = filterStatus;
+        } else if (viewMode === 'today') {
+          filter.date = today;
+          dateRangeLabel = `Today: ${today}`;
+          if (filterStatus) filter.status = filterStatus;
+        } else if (viewMode === 'upcoming') {
+          filter.date = { $gte: today };
+          dateRangeLabel = `Upcoming Appointments (${today} onwards)`;
+          if (filterStatus) filter.status = filterStatus;
+        } else if (viewMode === 'all') {
+          dateRangeLabel = 'All Booking History';
+          if (filterStatus) filter.status = filterStatus;
+        } else {
+          // Default: Rolling 7-day window (today through today + 7 days), plus pending beyond 7 days
+          dateRangeLabel = `Rolling 7-Day Window (${today} to ${end7Days})`;
+          if (!filterStatus) {
+            filter.$rawOr = `and(date.gte.${today},date.lte.${end7Days}),and(date.gt.${end7Days},status.eq.pending)`;
+          } else if (filterStatus === 'pending') {
+            filter.date = { $gte: today };
+            filter.status = 'pending';
+          } else {
+            filter.date = { $gte: today, $lte: end7Days };
+            filter.status = filterStatus;
           }
         }
-        bookings.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+
+        return {
+          filter,
+          filterDate,
+          filterStatus,
+          search,
+          viewMode,
+          page,
+          limit,
+          today,
+          end7Days,
+          dateRangeLabel
+        };
       }
-    }
 
-    const services = await Service.find({ category: 'fingernail' }).sort({ price: 1 }).lean();
-    const serviceGroups = await ServiceGroup.find();
-    serviceGroups.forEach(g => {
-      g.servicesCount = services.filter(s => String(s.groupId) === String(g.id)).length;
-    });
-    const settings = await SalonSetting.getSettings();
+        app.get('/admin', adminAuth, async (req, res) => {
+          try {
+            setPrivateNoStore(res);
+            const activeTab = req.query.tab || 'bookings';
+            const alertMessage = req.query.msg || '';
+            const alertType = req.query.type || 'info';
 
-    // Statistics
-    const todayCount = await Booking.countDocuments({ date: today });
-    const pendingCount = await Booking.countDocuments({ status: 'pending' });
-    const confirmedCount = await Booking.countDocuments({ status: 'confirmed' });
-    const totalCount = await Booking.countDocuments();
+    const params = buildAdminBookingsQuery(req.query);
 
-    res.render('admin', {
-      salonName: settings.salonName || SALON_NAME,
-      bookings,
-      services,
-      serviceGroups,
-      settings,
-      today,
-      end7Days,
-      activeTab,
-      alertMessage,
-      alertType,
-      viewMode,
-      dateRangeLabel,
+          const [paginatedBookings, services, serviceGroups, settings, stats] = await Promise.all([
+            Booking.findPaginated({
+              filter: params.filter,
+              sort: { date: 1, time: 1, createdAt: -1 },
+              page: params.page,
+              limit: params.limit
+            }),
+            Service.find({ category: 'fingernail' }).sort({ price: 1 }).lean(),
+            ServiceGroup.find(),
+            SalonSetting.getSettings(),
+            Booking.getDashboardStats(params.today)
+          ]);
+
+          serviceGroups.forEach(g => {
+            g.servicesCount = services.filter(s => String(s.groupId) === String(g.id)).length;
+          });
+
+          res.render('admin', {
+            salonName: settings.salonName || SALON_NAME,
+            bookings: paginatedBookings.items,
+            pagination: {
+              page: paginatedBookings.page,
+              limit: paginatedBookings.limit,
+              total: paginatedBookings.total,
+              totalPages: paginatedBookings.totalPages,
+              hasPrev: paginatedBookings.hasPrev,
+              hasNext: paginatedBookings.hasNext
+            },
+            services,
+            serviceGroups,
+            settings,
+            today: params.today,
+            end7Days: params.end7Days,
+            activeTab,
+            alertMessage,
+            alertType,
+            viewMode: params.viewMode,
+            dateRangeLabel: params.dateRangeLabel,
+            timeZone: DEFAULT_TIMEZONE,
+      filters: {
+              filterDate: params.filterDate,
+              filterStatus: params.filterStatus,
+              search: params.search,
+              view: params.viewMode
+            },
+            stats
+          });
+        } catch (err) {
+          console.error('Admin page load error:', err);
+          res.status(500).send('Error loading admin dashboard');
+        }
+      });
+
+// Admin API: Server-side Paginated Bookings (AJAX partial updates without full reload)
+app.get('/admin/api/bookings', adminAuth, async (req, res) => {
+  try {
+    setPrivateNoStore(res);
+    const params = buildAdminBookingsQuery(req.query);
+
+    const [paginatedBookings, stats] = await Promise.all([
+      Booking.findPaginated({
+        filter: params.filter,
+        sort: { date: 1, time: 1, createdAt: -1 },
+        page: params.page,
+        limit: params.limit
+      }),
+      Booking.getDashboardStats(params.today)
+    ]);
+
+    res.json({
+      success: true,
+      bookings: paginatedBookings.items,
+      pagination: {
+        page: paginatedBookings.page,
+        limit: paginatedBookings.limit,
+        total: paginatedBookings.total,
+        totalPages: paginatedBookings.totalPages,
+        hasPrev: paginatedBookings.hasPrev,
+        hasNext: paginatedBookings.hasNext
+      },
+      viewMode: params.viewMode,
+      dateRangeLabel: params.dateRangeLabel,
       timeZone: DEFAULT_TIMEZONE,
-      filters: { filterDate, filterStatus, search, view: viewMode },
-      stats: { todayCount, pendingCount, confirmedCount, totalCount }
+      filters: {
+        filterDate: params.filterDate,
+        filterStatus: params.filterStatus,
+        search: params.search,
+        view: params.viewMode
+      },
+      stats
     });
   } catch (err) {
-    console.error('Admin page load error:', err);
-    res.status(500).send('Error loading admin dashboard');
+    console.error('Admin bookings API error:', err);
+    res.status(500).json({ success: false, message: 'Failed to load paginated bookings.' });
   }
 });
 
@@ -610,8 +985,8 @@ app.post('/admin/bookings/:id/status', adminAuth, async (req, res) => {
     booking.status = status;
     await booking.save();
 
-    // Notify Telegram customer if available
-    sendCustomerStatusTelegram(booking).catch(err => console.error('Customer notification failed:', err.message));
+    // Notify Telegram customer safely within Serverless lifecycle
+    await runNotificationTask(() => sendCustomerStatusTelegram(booking));
 
     res.redirect('/admin?tab=bookings&type=success&msg=' + encodeURIComponent(`Booking #${booking.bookingReference} updated to ${status.toUpperCase()}.`));
   } catch (err) {
@@ -645,8 +1020,8 @@ app.post('/admin/bookings/:id/reschedule', adminAuth, async (req, res) => {
     if (adminNotes) booking.adminNotes = adminNotes.trim();
     await booking.save();
 
-    // Notify customer
-    sendCustomerStatusTelegram(booking).catch(err => console.error('Customer notification failed:', err.message));
+    // Notify customer safely within Serverless lifecycle
+    await runNotificationTask(() => sendCustomerStatusTelegram(booking));
 
     res.redirect('/admin?tab=bookings&type=success&msg=' + encodeURIComponent(`Booking #${booking.bookingReference} rescheduled to ${date} at ${time}.`));
   } catch (err) {
@@ -694,6 +1069,7 @@ app.post('/admin/bookings/:id/delete', adminAuth, async (req, res) => {
 // Returns booking counts per day for the given month, respecting timezone Asia/Phnom_Penh
 app.get('/admin/api/calendar', adminAuth, async (req, res) => {
   try {
+    setPrivateNoStore(res);
     const todayPhnomPenh = getLocalToday(DEFAULT_TIMEZONE);
     let year = req.query.year ? parseInt(req.query.year, 10) : null;
     let month = req.query.month ? parseInt(req.query.month, 10) : null;
@@ -800,6 +1176,7 @@ app.get('/admin/api/calendar', adminAuth, async (req, res) => {
 // Returns full booking details for a selected date or date range
 app.get('/admin/api/calendar/bookings', adminAuth, async (req, res) => {
   try {
+    setPrivateNoStore(res);
     const dateStart = (req.query.date || '').trim();
     const dateEnd = (req.query.dateEnd || '').trim();
     const dateType = req.query.dateType === 'created' ? 'created' : 'appointment';
@@ -882,6 +1259,7 @@ app.get('/admin/api/calendar/bookings', adminAuth, async (req, res) => {
 // Dry-run preview of 3-month retention cleanup (Admin Only)
 app.get('/admin/retention/dry-run', adminAuth, async (req, res) => {
   try {
+    setPrivateNoStore(res);
     const days = Number(req.query.days || 90);
     const preview = await previewExpiredBookings(supabase, { retentionDays: days, timeZone: DEFAULT_TIMEZONE });
     res.json(preview);
@@ -898,11 +1276,12 @@ app.get('/admin/retention/dry-run', adminAuth, async (req, res) => {
 // and returns the public URL — never stores binary data in PostgreSQL.
 // ==========================================
 app.post('/admin/services/upload-image', adminAuth, (req, res) => {
+  setPrivateNoStore(res);
   upload.single('serviceImage')(req, res, async (multerErr) => {
     // Handle multer errors (file size, MIME type, etc.)
     if (multerErr) {
       if (multerErr.code === 'LIMIT_FILE_SIZE') {
-        return res.status(413).json({ success: false, message: 'File too large. Maximum upload size is 5 MB.' });
+        return res.status(413).json({ success: false, message: 'File too large. Maximum upload size is 4 MB.' });
       }
       const msg = multerErr.message || 'Invalid file.';
       return res.status(400).json({ success: false, message: msg.replace(/^(INVALID_MIME|INVALID_EXT): /, '') });
@@ -962,7 +1341,7 @@ app.post('/admin/services/upload-image', adminAuth, (req, res) => {
       const publicUrl = urlData?.publicUrl;
       if (!publicUrl) {
         // Attempt cleanup of orphaned uploaded file
-        await supabase.storage.from('service-images').remove([uploadData.path]).catch(() => {});
+        await supabase.storage.from('service-images').remove([uploadData.path]).catch(() => { });
         return res.status(500).json({ success: false, message: 'Could not retrieve public URL for uploaded image.' });
       }
 
@@ -1138,6 +1517,7 @@ app.post('/admin/settings', adminAuth, async (req, res) => {
     const {
       salonName,
       salonPhone,
+      salonPhone2,
       openingTime,
       closingTime,
       slotIntervalMinutes,
@@ -1156,6 +1536,9 @@ app.post('/admin/settings', adminAuth, async (req, res) => {
     const settings = await SalonSetting.getSettings();
     settings.salonName = salonName?.trim() || settings.salonName;
     settings.salonPhone = salonPhone?.trim() || settings.salonPhone;
+    if (salonPhone2 !== undefined) {
+      settings.salonPhone2 = salonPhone2.trim();
+    }
     settings.openingTime = openingTime || '09:00';
     settings.closingTime = closingTime || '19:00';
     settings.slotIntervalMinutes = Number(slotIntervalMinutes) || 30;
@@ -1227,7 +1610,7 @@ function validateEnvironment() {
 
   if (missing.length > 0) {
     console.warn(`[Configuration Warning] Missing or placeholder database environment variable(s): ${missing.join(', ')}`);
-    console.warn('-> Please ensure your Supabase credentials are configured in your environment or Render Dashboard.');
+    console.warn('-> Please ensure your Supabase credentials are configured in your environment or Vercel Project Settings.');
   }
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
@@ -1236,7 +1619,7 @@ function validateEnvironment() {
   }
 
   if (isProd && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD === 'admin123' || (process.env.ADMIN_PASSWORD || '').length < 8)) {
-    console.warn('[Security Warning] ADMIN_PASSWORD is weak or using a default/short value in production! Please set a strong ADMIN_PASSWORD (at least 8 characters) in your Render environment variables.');
+    console.warn('[Security Warning] ADMIN_PASSWORD is weak or using a default/short value in production! Please set a strong ADMIN_PASSWORD (at least 8 characters) in your Vercel environment variables.');
   }
 }
 
@@ -1295,13 +1678,12 @@ async function startServer() {
     console.log('[Telegram Integration] Outgoing notifications enabled via direct Telegram Bot API.');
     console.log('[Telegram Integration] Interactive customer bot hosted separately on Cloudflare Workers.');
 
-    // Start Express Web Server
-    // Bind to 0.0.0.0 so Render.com and cloud platforms can route external traffic
+    // Start Express Web Server (local / standalone mode; Vercel imports app via api/index.js)
     const server = app.listen(PORT, '0.0.0.0', () => {
       console.log(`Nail Salon Web Application running on port ${PORT}`);
       console.log(`Admin Dashboard: http://localhost:${PORT}/admin`);
       if (process.env.NODE_ENV === 'production') {
-        console.log('Running in production mode (Render.com)');
+        console.log('Running in production mode');
       }
     });
 
@@ -1331,5 +1713,13 @@ async function startServer() {
 if (require.main === module) {
   startServer();
 }
+
+app._telegram = {
+  sendTelegramMessage,
+  notifyAdminTelegram,
+  sendCustomerStatusTelegram,
+  runNotificationTask,
+  clearDedupCache: () => recentNotificationKeys.clear()
+};
 
 module.exports = app;

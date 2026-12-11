@@ -36,6 +36,9 @@ scratch/
 *.swp
 *.swo
 
+# Vercel artifacts
+.vercel/
+
 # Render artifacts
 .render/
 

@@ -71,11 +71,103 @@ function toCamelBooking(row) {
   return b;
 }
 
+const BOOKING_DEFAULT_COLUMNS = 'id, booking_reference, customer_name, phone, service_id, service, service_km, price, duration_minutes, date, time, end_time, notes, admin_notes, telegram_id, source, language, status, created_at, updated_at';
+
+function sanitizeOrValue(val) {
+  return String(val || '').replace(/[,()]/g, ' ').trim();
+}
+
+function applyBookingFilters(query, filter = {}) {
+  // Date filter (handles string equality, or $gte, $lte, $gt, $lt range objects)
+  if (filter.date) {
+    if (typeof filter.date === 'string') {
+      query = query.eq('date', filter.date);
+    } else if (typeof filter.date === 'object') {
+      if (filter.date.$gte) query = query.gte('date', filter.date.$gte);
+      if (filter.date.$gt) query = query.gt('date', filter.date.$gt);
+      if (filter.date.$lte) query = query.lte('date', filter.date.$lte);
+      if (filter.date.$lt) query = query.lt('date', filter.date.$lt);
+      if (filter.date.$eq) query = query.eq('date', filter.date.$eq);
+    }
+  }
+
+  // CreatedAt filter (for retention query and recently created check)
+  if (filter.createdAt && typeof filter.createdAt === 'object') {
+    if (filter.createdAt.$gte) query = query.gte('created_at', filter.createdAt.$gte);
+    if (filter.createdAt.$gt) query = query.gt('created_at', filter.createdAt.$gt);
+    if (filter.createdAt.$lte) query = query.lte('created_at', filter.createdAt.$lte);
+    if (filter.createdAt.$lt) query = query.lt('created_at', filter.createdAt.$lt);
+  }
+
+  // Status filter
+  if (filter.status) {
+    if (typeof filter.status === 'object' && filter.status.$in) {
+      query = query.in('status', filter.status.$in);
+    } else if (typeof filter.status === 'string') {
+      query = query.eq('status', filter.status);
+    }
+  }
+
+  // ID exclusion ($ne)
+  const excludeId = filter._id?.$ne || filter.id?.$ne;
+  if (excludeId) {
+    query = query.neq('id', String(excludeId));
+  }
+
+  // Direct bookingReference match
+  if (filter.bookingReference && typeof filter.bookingReference === 'string') {
+    query = query.eq('booking_reference', filter.bookingReference);
+  }
+
+  // Direct phone match
+  if (filter.phone && typeof filter.phone === 'string') {
+    query = query.eq('phone', filter.phone);
+  }
+
+  // Raw PostgREST OR expression (e.g. 7-day window + pending beyond)
+  if (filter.$rawOr && typeof filter.$rawOr === 'string') {
+    query = query.or(filter.$rawOr);
+  }
+
+  // $or searches (Admin search, Status lookup, Telegram bot search)
+  if (Array.isArray(filter.$or) && filter.$or.length > 0) {
+    const orParts = [];
+    for (const condition of filter.$or) {
+      if (condition.bookingReference) {
+        const raw = condition.bookingReference.$regex ? condition.bookingReference.$regex.source || String(condition.bookingReference.$regex) : String(condition.bookingReference);
+        const clean = sanitizeOrValue(raw.replace(/^\^|\$$|\\/g, ''));
+        if (clean) orParts.push(`booking_reference.ilike.%${clean}%`);
+      }
+      if (condition.phone) {
+        const raw = condition.phone.$regex ? condition.phone.$regex.source || String(condition.phone.$regex) : String(condition.phone);
+        const clean = sanitizeOrValue(raw.replace(/^\^|\$$|\\/g, ''));
+        if (clean) orParts.push(`phone.ilike.%${clean}%`);
+      }
+      if (condition.customerName) {
+        const raw = condition.customerName.$regex ? condition.customerName.$regex.source || String(condition.customerName.$regex) : String(condition.customerName);
+        const clean = sanitizeOrValue(raw.replace(/^\^|\$$|\\/g, ''));
+        if (clean) orParts.push(`customer_name.ilike.%${clean}%`);
+      }
+    }
+    if (orParts.length > 0) {
+      query = query.or(orParts.join(','));
+    }
+  }
+
+  return query;
+}
+
 class BookingQuery {
   constructor(filter = {}) {
     this.filter = filter;
     this.sortFields = [];
     this.limitCount = null;
+    this.selectCols = BOOKING_DEFAULT_COLUMNS;
+  }
+
+  select(columns) {
+    if (columns) this.selectCols = columns;
+    return this;
   }
 
   sort(sortObj) {
@@ -106,80 +198,8 @@ class BookingQuery {
   }
 
   async exec() {
-    let query = supabase.from('bookings').select('*');
-
-    // Date filter (handles string equality, or $gte, $lte, $gt, $lt range objects)
-    if (this.filter.date) {
-      if (typeof this.filter.date === 'string') {
-        query = query.eq('date', this.filter.date);
-      } else if (typeof this.filter.date === 'object') {
-        if (this.filter.date.$gte) query = query.gte('date', this.filter.date.$gte);
-        if (this.filter.date.$gt) query = query.gt('date', this.filter.date.$gt);
-        if (this.filter.date.$lte) query = query.lte('date', this.filter.date.$lte);
-        if (this.filter.date.$lt) query = query.lt('date', this.filter.date.$lt);
-        if (this.filter.date.$eq) query = query.eq('date', this.filter.date.$eq);
-      }
-    }
-
-    // CreatedAt filter (for retention query and recently created check)
-    if (this.filter.createdAt) {
-      if (typeof this.filter.createdAt === 'object') {
-        if (this.filter.createdAt.$gte) query = query.gte('created_at', this.filter.createdAt.$gte);
-        if (this.filter.createdAt.$gt) query = query.gt('created_at', this.filter.createdAt.$gt);
-        if (this.filter.createdAt.$lte) query = query.lte('created_at', this.filter.createdAt.$lte);
-        if (this.filter.createdAt.$lt) query = query.lt('created_at', this.filter.createdAt.$lt);
-      }
-    }
-
-    // Status filter
-    if (this.filter.status) {
-      if (typeof this.filter.status === 'object' && this.filter.status.$in) {
-        query = query.in('status', this.filter.status.$in);
-      } else if (typeof this.filter.status === 'string') {
-        query = query.eq('status', this.filter.status);
-      }
-    }
-
-    // ID exclusion ($ne)
-    const excludeId = this.filter._id?.$ne || this.filter.id?.$ne;
-    if (excludeId) {
-      query = query.neq('id', String(excludeId));
-    }
-
-    // Direct bookingReference match
-    if (this.filter.bookingReference && typeof this.filter.bookingReference === 'string') {
-      query = query.eq('booking_reference', this.filter.bookingReference);
-    }
-
-    // Direct phone match
-    if (this.filter.phone && typeof this.filter.phone === 'string') {
-      query = query.eq('phone', this.filter.phone);
-    }
-
-    // $or searches (Admin search, Status lookup, Telegram bot search)
-    if (Array.isArray(this.filter.$or) && this.filter.$or.length > 0) {
-      const orParts = [];
-      for (const condition of this.filter.$or) {
-        if (condition.bookingReference) {
-          const raw = condition.bookingReference.$regex ? condition.bookingReference.$regex.source || String(condition.bookingReference.$regex) : String(condition.bookingReference);
-          const clean = raw.replace(/^\^|\$$|\\/g, '');
-          orParts.push(`booking_reference.ilike.%${clean}%`);
-        }
-        if (condition.phone) {
-          const raw = condition.phone.$regex ? condition.phone.$regex.source || String(condition.phone.$regex) : String(condition.phone);
-          const clean = raw.replace(/^\^|\$$|\\/g, '');
-          orParts.push(`phone.ilike.%${clean}%`);
-        }
-        if (condition.customerName) {
-          const raw = condition.customerName.$regex ? condition.customerName.$regex.source || String(condition.customerName.$regex) : String(condition.customerName);
-          const clean = raw.replace(/^\^|\$$|\\/g, '');
-          orParts.push(`customer_name.ilike.%${clean}%`);
-        }
-      }
-      if (orParts.length > 0) {
-        query = query.or(orParts.join(','));
-      }
-    }
+    let query = supabase.from('bookings').select(this.selectCols);
+    query = applyBookingFilters(query, this.filter);
 
     // Sorting
     if (this.sortFields.length > 0) {
@@ -208,6 +228,74 @@ class BookingQuery {
 const Booking = {
   find(filter = {}) {
     return new BookingQuery(filter);
+  },
+
+  async findPaginated({ filter = {}, sort = { date: 1, time: 1, createdAt: -1 }, page = 1, limit = 15, columns = BOOKING_DEFAULT_COLUMNS } = {}) {
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 15, 100));
+    const safePage = Math.max(1, Number(page) || 1);
+    const from = (safePage - 1) * safeLimit;
+    const to = from + safeLimit - 1;
+
+    let query = supabase.from('bookings').select(columns, { count: 'exact' });
+    query = applyBookingFilters(query, filter);
+
+    if (sort && Object.keys(sort).length > 0) {
+      for (const [key, dir] of Object.entries(sort)) {
+        let dbCol = 'created_at';
+        if (key === 'date') dbCol = 'date';
+        else if (key === 'time') dbCol = 'time';
+        else if (key === 'createdAt') dbCol = 'created_at';
+        else if (key === 'status') dbCol = 'status';
+        query = query.order(dbCol, { ascending: dir !== -1 });
+      }
+    } else {
+      query = query.order('created_at', { ascending: false });
+    }
+
+    query = query.range(from, to);
+
+    const { data, count, error } = await query;
+    if (error) {
+      if ((error.code === 'PGRST103' || (error.message && error.message.includes('Requested range not satisfiable'))) && safePage > 1) {
+        const totalExact = await this.countDocuments(filter);
+        if (totalExact === 0) {
+          return { items: [], total: 0, page: 1, limit: safeLimit, totalPages: 1, hasPrev: false, hasNext: false };
+        }
+        const clamped = Math.max(1, Math.ceil(totalExact / safeLimit));
+        return this.findPaginated({ filter, sort, page: clamped, limit: safeLimit, columns });
+      }
+      console.error('[Supabase Error] Booking.findPaginated failed:', error.message);
+      return { items: [], total: 0, page: safePage, limit: safeLimit, totalPages: 1, hasPrev: false, hasNext: false };
+    }
+
+    const total = Number(count || 0);
+    const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+    const items = (data || []).map(toCamelBooking);
+
+    // If requested page exceeded totalPages (e.g., after deletions), clamp and refetch only if needed
+    if (safePage > totalPages && total > 0) {
+      return this.findPaginated({ filter, sort, page: totalPages, limit: safeLimit, columns });
+    }
+
+    return {
+      items,
+      total,
+      page: Math.min(safePage, totalPages),
+      limit: safeLimit,
+      totalPages,
+      hasPrev: safePage > 1,
+      hasNext: safePage < totalPages
+    };
+  },
+
+  async getDashboardStats(today) {
+    const [todayCount, pendingCount, confirmedCount, totalCount] = await Promise.all([
+      this.countDocuments({ date: today }),
+      this.countDocuments({ status: 'pending' }),
+      this.countDocuments({ status: 'confirmed' }),
+      this.countDocuments()
+    ]);
+    return { todayCount, pendingCount, confirmedCount, totalCount };
   },
 
   async findById(id) {
@@ -287,21 +375,8 @@ const Booking = {
   },
 
   async countDocuments(filter = {}) {
-    let query = supabase.from('bookings').select('*', { count: 'exact', head: true });
-
-    if (filter.date) {
-      if (typeof filter.date === 'string') {
-        query = query.eq('date', filter.date);
-      } else if (typeof filter.date === 'object') {
-        if (filter.date.$gte) query = query.gte('date', filter.date.$gte);
-        if (filter.date.$gt) query = query.gt('date', filter.date.$gt);
-        if (filter.date.$lte) query = query.lte('date', filter.date.$lte);
-        if (filter.date.$lt) query = query.lt('date', filter.date.$lt);
-      }
-    }
-    if (filter.status) {
-      query = query.eq('status', filter.status);
-    }
+    let query = supabase.from('bookings').select('id', { count: 'exact', head: true });
+    query = applyBookingFilters(query, filter);
 
     const { count, error } = await query;
     if (error) {
@@ -321,21 +396,20 @@ const Booking = {
       return null;
     }
 
-    const existing = await this.findById(cleanId);
-    if (!existing) return null;
-
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('bookings')
       .delete()
-      .eq('id', cleanId);
+      .eq('id', cleanId)
+    .select(BOOKING_DEFAULT_COLUMNS)
+    .maybeSingle();
 
-    if (error) {
-      console.error('[Supabase Error] Booking.findByIdAndDelete failed:', error.message);
-      throw new Error(`Failed to delete booking: ${error.message}`);
-    }
+  if(error) {
+    console.error('[Supabase Error] Booking.findByIdAndDelete failed:', error.message);
+    throw new Error(`Failed to delete booking: ${error.message}`);
+  }
 
-    return existing;
-  },
+  return toCamelBooking(data);
+},
 
   async deleteMany(filter = {}) {
     let query = supabase.from('bookings').delete();

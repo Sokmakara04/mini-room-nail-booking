@@ -1,4 +1,20 @@
 const { supabase } = require('../config/supabase');
+const cache = require('../utils/cache');
+
+const GROUPS_CACHE_PREFIX = 'service_groups:';
+const GROUPS_CACHE_TTL_MS = 60 * 1000;
+const GROUPS_TABLE_MISSING_KEY = 'service_groups:table_missing';
+const GROUPS_COLUMNS = 'id, name, name_km, description, description_km, display_order, is_active, created_at, updated_at';
+
+function isMissingTableError(error) {
+  if (!error) return false;
+  return (
+    error.code === '42P01' ||
+    error.code === 'PGRST204' ||
+    error.code === 'PGRST205' ||
+    (error.message && (error.message.includes('schema cache') || error.message.includes('service_groups')))
+  );
+}
 
 const DEFAULT_SERVICE_GROUPS = [
   {
@@ -163,151 +179,182 @@ const ServiceGroup = {
       if (typeof setServiceGroupOverride === 'function') {
         setServiceGroupOverride(serviceId, groupId);
       }
-    } catch (e) {}
+    } catch (e) { }
+  },
+
+  invalidateCache() {
+    cache.invalidatePrefix(GROUPS_CACHE_PREFIX);
   },
 
   async find(filter = {}) {
-    try {
-      let query = supabase.from('service_groups').select('*').order('display_order', { ascending: true });
-      if (filter.isActive !== undefined) {
-        query = query.eq('is_active', Boolean(filter.isActive));
-      }
-      const { data, error } = await query;
-      if (!error && Array.isArray(data) && data.length > 0) {
-        return data.map(toCamelGroup);
-      }
-    } catch (err) {
-      // Supabase table not created yet or network failure, use fallback
-    }
+        const cacheKey = `${GROUPS_CACHE_PREFIX}list:${filter.isActive === undefined ? 'all' : Boolean(filter.isActive)}`;
+        const cached = cache.get(cacheKey);
+        if (cached) {
+          return cached.map(g => ({ ...g }));
+        }
 
-    // Fallback to in-memory groups
-    let results = [...inMemoryGroups];
-    if (filter.isActive !== undefined) {
-      results = results.filter(g => g.isActive === Boolean(filter.isActive));
-    }
-    return results.sort((a, b) => a.displayOrder - b.displayOrder);
-  },
+        if (!cache.get(GROUPS_TABLE_MISSING_KEY)) {
+          try {
+            let query = supabase
+              .from('service_groups')
+              .select(GROUPS_COLUMNS)
+              .order('display_order', { ascending: true });
+            if (filter.isActive !== undefined) {
+              query = query.eq('is_active', Boolean(filter.isActive));
+            }
+            const { data, error } = await query;
+            if (!error && Array.isArray(data) && data.length > 0) {
+              const mapped = data.map(toCamelGroup);
+              cache.set(cacheKey, mapped, GROUPS_CACHE_TTL_MS);
+              return mapped.map(g => ({ ...g }));
+            }
+            if (isMissingTableError(error)) {
+              cache.set(GROUPS_TABLE_MISSING_KEY, true, 5 * 60 * 1000);
+            }
+          } catch (err) {
+            // Supabase table not created yet or network failure, use fallback
+          }
+        }
+
+        // Fallback to in-memory groups
+        let results = [...inMemoryGroups];
+        if (filter.isActive !== undefined) {
+          results = results.filter(g => g.isActive === Boolean(filter.isActive));
+        }
+        const sorted = results.sort((a, b) => a.displayOrder - b.displayOrder);
+        cache.set(cacheKey, sorted, GROUPS_CACHE_TTL_MS);
+        return sorted.map(g => ({ ...g }));
+      },
 
   async findById(id) {
-    if (!id) return null;
-    const cleanId = String(id).trim();
-    try {
-      const { data, error } = await supabase
-        .from('service_groups')
-        .select('*')
-        .eq('id', cleanId)
-        .maybeSingle();
+        if (!id) return null;
+        const cleanId = String(id).trim();
+          if (!cache.get(GROUPS_TABLE_MISSING_KEY)) {
+            try {
+              const { data, error } = await supabase
+                .from('service_groups')
+                .select(GROUPS_COLUMNS)
+                .eq('id', cleanId)
+                .maybeSingle();
 
-      if (!error && data) {
-        return toCamelGroup(data);
-      }
-    } catch (err) {
-      // Fallback
-    }
+                if (!error && data) {
+                  return toCamelGroup(data);
+                }
+                if (isMissingTableError(error)) {
+                  cache.set(GROUPS_TABLE_MISSING_KEY, true, 5 * 60 * 1000);
+                }
+              } catch (err) {
+                // Fallback
+              }
+            }
 
-    const found = inMemoryGroups.find(g => String(g.id) === cleanId);
-    return found ? { ...found } : null;
-  },
+            const found = inMemoryGroups.find(g => String(g.id) === cleanId);
+            return found ? { ...found } : null;
+          },
 
   async create(groupData) {
-    const payload = {
-      name: groupData.name.trim(),
-      name_km: groupData.nameKm?.trim() || groupData.name.trim(),
-      description: groupData.description?.trim() || '',
-      description_km: groupData.descriptionKm?.trim() || '',
-      display_order: Number(groupData.displayOrder || inMemoryGroups.length + 1),
-      is_active: groupData.isActive !== undefined ? Boolean(groupData.isActive) : true
-    };
+            const payload = {
+              name: groupData.name.trim(),
+              name_km: groupData.nameKm?.trim() || groupData.name.trim(),
+              description: groupData.description?.trim() || '',
+              description_km: groupData.descriptionKm?.trim() || '',
+              display_order: Number(groupData.displayOrder || inMemoryGroups.length + 1),
+              is_active: groupData.isActive !== undefined ? Boolean(groupData.isActive) : true
+            };
 
-    if (groupData.id) {
-      payload.id = String(groupData.id).trim();
-    } else {
-      payload.id = 'grp-' + payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('grp-' + Date.now());
-    }
+            if (groupData.id) {
+              payload.id = String(groupData.id).trim();
+            } else {
+              payload.id = 'grp-' + payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('grp-' + Date.now());
+            }
 
-    try {
-      const { data, error } = await supabase
-        .from('service_groups')
-        .insert([payload])
-        .select()
-        .single();
+            try {
+              const { data, error } = await supabase
+                .from('service_groups')
+                .insert([payload])
+                .select()
+                .single();
 
-      if (!error && data) {
-        const camel = toCamelGroup(data);
-        inMemoryGroups.push(camel);
-        return camel;
-      }
-    } catch (err) {
-      // Supabase table not created yet
-    }
+              if (!error && data) {
+                const camel = toCamelGroup(data);
+                inMemoryGroups.push(camel);
+                this.invalidateCache();
+                return camel;
+              }
+            } catch (err) {
+              // Supabase table not created yet
+            }
 
-    // In-memory fallback
-    const fallbackGroup = {
-      id: payload.id,
-      _id: payload.id,
-      name: payload.name,
-      nameKm: payload.name_km,
-      description: payload.description,
-      descriptionKm: payload.description_km,
-      displayOrder: payload.display_order,
-      isActive: payload.is_active,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-    inMemoryGroups.push(fallbackGroup);
-    return fallbackGroup;
-  },
+            // In-memory fallback
+            const fallbackGroup = {
+              id: payload.id,
+              _id: payload.id,
+              name: payload.name,
+              nameKm: payload.name_km,
+              description: payload.description,
+              descriptionKm: payload.description_km,
+              displayOrder: payload.display_order,
+              isActive: payload.is_active,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            };
+            inMemoryGroups.push(fallbackGroup);
+            this.invalidateCache();
+            return fallbackGroup;
+          },
 
   async findByIdAndUpdate(id, updateData) {
-    const cleanId = String(id).trim();
-    const payload = {};
-    if (updateData.name !== undefined) payload.name = updateData.name.trim();
-    if (updateData.nameKm !== undefined) payload.name_km = updateData.nameKm.trim();
-    if (updateData.description !== undefined) payload.description = updateData.description.trim();
-    if (updateData.descriptionKm !== undefined) payload.description_km = updateData.descriptionKm.trim();
-    if (updateData.displayOrder !== undefined) payload.display_order = Number(updateData.displayOrder);
-    if (updateData.isActive !== undefined) payload.is_active = Boolean(updateData.isActive);
+            const cleanId = String(id).trim();
+            const payload = {};
+            if (updateData.name !== undefined) payload.name = updateData.name.trim();
+            if (updateData.nameKm !== undefined) payload.name_km = updateData.nameKm.trim();
+            if (updateData.description !== undefined) payload.description = updateData.description.trim();
+            if (updateData.descriptionKm !== undefined) payload.description_km = updateData.descriptionKm.trim();
+            if (updateData.displayOrder !== undefined) payload.display_order = Number(updateData.displayOrder);
+            if (updateData.isActive !== undefined) payload.is_active = Boolean(updateData.isActive);
 
-    try {
-      const { data, error } = await supabase
-        .from('service_groups')
-        .update(payload)
-        .eq('id', cleanId)
-        .select()
-        .single();
+            try {
+              const { data, error } = await supabase
+                .from('service_groups')
+                .update(payload)
+                .eq('id', cleanId)
+                .select()
+                .single();
 
-      if (!error && data) {
-        const camel = toCamelGroup(data);
-        const idx = inMemoryGroups.findIndex(g => String(g.id) === cleanId);
-        if (idx !== -1) inMemoryGroups[idx] = camel;
-        return camel;
-      }
-    } catch (err) {
-      // Fallback
-    }
+              if (!error && data) {
+                const camel = toCamelGroup(data);
+                const idx = inMemoryGroups.findIndex(g => String(g.id) === cleanId);
+                if (idx !== -1) inMemoryGroups[idx] = camel;
+                this.invalidateCache();
+                return camel;
+              }
+            } catch (err) {
+              // Fallback
+            }
 
-    const idx = inMemoryGroups.findIndex(g => String(g.id) === cleanId);
-    if (idx !== -1) {
-      inMemoryGroups[idx] = {
-        ...inMemoryGroups[idx],
-        ...(payload.name !== undefined && { name: payload.name }),
-        ...(payload.name_km !== undefined && { nameKm: payload.name_km }),
-        ...(payload.description !== undefined && { description: payload.description }),
-        ...(payload.description_km !== undefined && { descriptionKm: payload.description_km }),
-        ...(payload.display_order !== undefined && { displayOrder: payload.display_order }),
-        ...(payload.is_active !== undefined && { isActive: payload.is_active }),
-        updatedAt: new Date().toISOString()
-      };
-      return { ...inMemoryGroups[idx] };
-    }
-    return null;
-  },
+            const idx = inMemoryGroups.findIndex(g => String(g.id) === cleanId);
+            if (idx !== -1) {
+              inMemoryGroups[idx] = {
+                ...inMemoryGroups[idx],
+                ...(payload.name !== undefined && { name: payload.name }),
+                ...(payload.name_km !== undefined && { nameKm: payload.name_km }),
+                ...(payload.description !== undefined && { description: payload.description }),
+                ...(payload.description_km !== undefined && { descriptionKm: payload.description_km }),
+                ...(payload.display_order !== undefined && { displayOrder: payload.display_order }),
+                ...(payload.is_active !== undefined && { isActive: payload.is_active }),
+                updatedAt: new Date().toISOString()
+              };
+              this.invalidateCache();
+              return { ...inMemoryGroups[idx] };
+            }
+            return null;
+          },
 
   async toggleActive(id) {
-    const group = await this.findById(id);
-    if (!group) return null;
-    return this.findByIdAndUpdate(id, { isActive: !group.isActive });
-  }
-};
+            const group = await this.findById(id);
+            if (!group) return null;
+            return this.findByIdAndUpdate(id, { isActive: !group.isActive });
+          }
+        };
 
-module.exports = ServiceGroup;
+        module.exports = ServiceGroup;
